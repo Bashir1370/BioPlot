@@ -1,4 +1,5 @@
 import {HomeBanner} from './HomeBanner';
+import {HomeBrandIntro} from './HomeBrandIntro';
 import {HomeOrderServices} from './HomeOrderServices';
 import {HomeFooter} from './HomeFooter';
 import { useEffect, useState } from 'react';
@@ -28,6 +29,7 @@ export function DashboardApp() {
     <main className="home-main">
       <HomeBanner locale={locale}/>
       <div className="home-content">
+        <HomeBrandIntro locale={locale}/>
         <HomeOrderServices locale={locale}/>
 
 
