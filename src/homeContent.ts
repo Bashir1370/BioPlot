@@ -1,4 +1,5 @@
 import {normalizeHomeBanner, HOME_BANNER_FIELDS, type HomeBannerContent} from './homeBannerContent';
+import {normalizeHomeBrandIntro, HOME_BRAND_INTRO_FIELDS, type HomeBrandIntroContent} from './homeBrandIntroContent';
 import { supabase } from './supabaseClient';
 export const HOME_TEXT_FIELDS = ['eyebrow','title','highlight','description','primaryText','secondaryText','socialProof'] as const;
 export type HomeText = Record<typeof HOME_TEXT_FIELDS[number], string>;
@@ -13,7 +14,7 @@ export const HOME_FONT_STACKS: Record<HomeFontFamily,string> = {
  inter:'"Inter Variable","Vazirmatn Variable",sans-serif',
 };
 export type HomeLocaleContent = HomeText & {fontFamily:HomeFontFamily};
-export type HomeContent = Record<'en'|'fa', HomeLocaleContent> & {banner?: HomeBannerContent; servicePages?: Record<string, Record<string,string>>};
+export type HomeContent = Record<'en'|'fa', HomeLocaleContent> & {banner?: HomeBannerContent; brandIntro?: HomeBrandIntroContent; servicePages?: Record<string, Record<string,string>>};
 
 // Empty copy is intentional: the Home page only shows text saved by an admin.
 export const HOME_TEXT_DEFAULTS: HomeContent = {
@@ -48,6 +49,8 @@ export function normalizeHomeContent(value: unknown): HomeContent {
   return [locale,{...text,fontFamily}];
  })) as Record<'en'|'fa', HomeLocaleContent>;
  if(input?.banner !== undefined) normalized.banner = normalizeHomeBanner(input.banner);
+ // Keep the editable introduction separate from the existing hero banner.
+ if(input?.brandIntro !== undefined) normalized.brandIntro = normalizeHomeBrandIntro(input.brandIntro);
  // Preserve service landing-page CMS copy when the existing Home banner admin saves.
  // Without this, normalizing Home content would silently erase service edits.
  if(input?.servicePages && typeof input.servicePages === 'object' && !Array.isArray(input.servicePages)) {
@@ -69,6 +72,9 @@ export async function saveHomeContent(content: HomeContent) {
  }
  if(content.banner) for(const locale of ['en','fa'] as const) for(const key of HOME_BANNER_FIELDS) {
   if(typeof content.banner[locale][key] !== 'string' || content.banner[locale][key].length > 2000) throw new Error('حداکثر طول هر متن ۲۰۰۰ کاراکتر است.');
+ }
+ if(content.brandIntro) for(const locale of ['en','fa'] as const) for(const key of HOME_BRAND_INTRO_FIELDS) {
+  if(typeof content.brandIntro[locale]?.[key] !== 'string' || content.brandIntro[locale][key].length > 2000) throw new Error('حداکثر طول هر متن معرفی برند ۲۰۰۰ کاراکتر است.');
  }
  const {data:auth,error:authError}=await supabase.auth.getUser();
  if(authError || !auth.user) throw new Error('برای ذخیره وارد حساب مدیر شوید.');
