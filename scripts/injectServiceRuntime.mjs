@@ -47,6 +47,14 @@ for (const lang of ['fa', 'en']) {
     if (!before.includes('</head>')) throw new Error('Missing </head> in ' + file);
     let html = before.replace('</head>', '  ' + stylesheetTags.join('\n  ') + '\n</head>');
     html = html.replace(marker, scriptTags.join('\n'));
+    // The SEO fallback must expose the learning hub without requiring React.
+    // The live HomeHeader/HomeFooter take over on hydration with the same link.
+    const blogHref = '/blog/' + lang + '/';
+    const blogLabel = lang === 'fa' ? 'مجله آموزشی' : 'Learning hub';
+    html = html.replace(/(<nav class="home-header-nav"[\s\S]*?<li><a href="\/">[^<]+<\/a><\/li>)/,
+      '$1\n          <li><a href="' + blogHref + '">' + blogLabel + '</a></li>');
+    html = html.replace(/(<nav class="home-footer-links"[\s\S]*?)(<\/nav>)/,
+      (original, body, closing) => body + '<a href="' + blogHref + '">' + blogLabel + '</a>\n        ' + closing);
 
     const headEnd = html.indexOf('</head>');
     for (const tag of stylesheetTags) {
