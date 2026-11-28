@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/injectServiceRuntime.mjs",
+    "build": "tsc -b && vite build && node scripts/injectServiceRuntime.mjs && python3 scripts/build_blog.py",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",

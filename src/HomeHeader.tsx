@@ -42,6 +42,7 @@ export function HomeHeader({ locale, onLocaleChange, currentPage = 'home' }: {
       <nav id="home-header-navigation" className={`home-header-nav${open ? ' is-open' : ''}`} aria-label={fa ? 'ناوبری اصلی' : 'Main navigation'} onClick={event => { if ((event.target as HTMLElement).closest('a')) setOpen(false); }}>
         <ul>
           <li><a href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>{fa ? 'خانه' : 'Home'}</a></li>
+          <li><a href={`/blog/${locale}/`}>{fa ? 'مجله آموزشی' : 'Learning hub'}</a></li>
           <li><a href="/dashboard">{fa ? 'داشبورد من' : 'My dashboard'}</a></li>
           <li className="home-header-mobile-order"><a href="/design" aria-current={currentPage === 'design' ? 'page' : undefined}>{fa ? 'سفارش طراحی' : 'Request a design'}</a></li>
           <li><span className="home-header-coming-soon" aria-disabled="true"><span>{fa ? 'استودیو شکل علمی' : 'Figure Studio'}</span><small>{fa ? 'به‌زودی' : 'Coming soon'}</small></span></li>

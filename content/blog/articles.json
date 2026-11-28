@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "editorialNote": "Initial original educational articles. Review against current journal/event instructions before publishing to Production.",
+  "articles": [
+    {
+      "slug": "scientific-figure-design-guide",
+      "image": "/images/services/scientific-signaling-800.webp",
+      "service": "scientific-illustration",
+      "date": "2026-11-28",
+      "fa": {
+        "title": "راهنمای طراحی شکل علمی برای مقاله پژوهشی",
+        "seoTitle": "آموزش طراحی شکل علمی مقاله؛ از ایده تا فایل نهایی | بیوپلات",
+        "description": "مراحل طراحی یک شکل علمی خوانا برای مقاله: تعیین پیام شکل، ساختار تصویری، برچسب‌گذاری، انتخاب رنگ و آماده‌سازی خروجی مطابق راهنمای ژورنال.",
+        "category": "طراحی شکل علمی",
+        "imageAlt": "نمونه مسیر سیگنالینگ و روابط مولکولی با فلش‌ها و برچسب‌های علمی",
+        "intro": "یک شکل علمی خوب صرفاً زیبا نیست؛ باید پیام پژوهش را دقیق و بدون ابهام منتقل کند. پیش از بازکردن نرم‌افزار طراحی، لازم است مشخص کنیم خواننده قرار است چه رابطه، فرایند یا نتیجه‌ای را از تصویر بفهمد. این راهنما یک چارچوب عملی برای برنامه‌ریزی، طراحی و بازبینی شکل‌های علمی ارائه می‌کند.",
+        "sections": [
+          {
+            "heading": "۱. ابتدا یک پیام واحد برای شکل بنویسید",
+            "paragraphs": [
+              "در یک جمله توضیح دهید شکل قرار است چه چیزی را نشان دهد؛ مثلاً «فعال‌شدن مسیر الف به افزایش بیان پروتئین ب منجر می‌شود». اگر برای توضیح شکل به چند پیام مستقل نیاز دارید، بهتر است شکل را به پنل‌های مشخص تقسیم کنید.",
+              "مخاطب را هم بشناسید: یک تصویر برای مقاله پژوهشی ممکن است به جزئیات روشی نیاز داشته باشد، در حالی که همان موضوع در یک مقاله مروری بهتر است با ارتباطات مفهومی نمایش داده شود."
+            ]
+          },
+          {
+            "heading": "۲. ساختار و سلسله‌مراتب تصویری را تعیین کنید",
+            "paragraphs": [
+              "قبل از پرداختن به رنگ و جزئیات، جایگاه اجزا را با طرح اولیه ساده مشخص کنید. مسیر خواندن را از ورودی یا عامل محرک به پیامد نهایی هدایت کنید. اجزای متعلق به یک کمپارتمان زیستی را کنار هم نگه دارید و غشا، سیتوپلاسم، هسته یا بافت را با مرزبندی روشن نشان دهید."
+            ],
+            "bullets": [
+              "فلش پیوسته برای رابطه فعال‌کننده و نشانه متفاوت برای مهار به‌کار ببرید؛ معنی علائم را در راهنما مشخص کنید.",
+              "برای اجزای هم‌سطح، اندازه و سبک ترسیم یکسان نگه دارید.",
+              "اطلاعات فرعی را از مسیر اصلی جدا کنید تا چشم خواننده سردرگم نشود."
+            ]
+          },
+          {
+            "heading": "۳. برچسب‌ها را کوتاه و دقیق بنویسید",
+            "paragraphs": [
+              "نام ژن، پروتئین، گیرنده و کمپارتمان را با نگارش یکسان بنویسید. اختصارات را مطابق متن مقاله به‌کار ببرید و در صورت نیاز در کپشن تعریف کنید. از کوچک‌کردن بیش‌ازحد نوشته‌ها برای جا دادن جزئیات پرهیز کنید؛ حذف اطلاعات غیرضروری معمولاً بهتر از ریزکردن فونت است."
+            ]
+          },
+          {
+            "heading": "۴. رنگ را به ابزار انتقال معنا تبدیل کنید",
+            "paragraphs": [
+              "پالت محدود و با کنتراست مناسب انتخاب کنید. بهتر است رنگ‌های یکسان معنای یکسان داشته باشند؛ مثلاً گروهی از مسیرهای فعال‌شونده یک خانواده رنگی و روابط مهاری یک نشانه ثابت داشته باشند. خوانایی شکل را در اندازه چاپ، روی صفحه نمایش و در حالت خاکستری نیز بررسی کنید."
+            ]
+          },
+          {
+            "heading": "۵. مشخصات خروجی را از راهنمای ژورنال بگیرید",
+            "paragraphs": [
+              "هیچ رزولوشن، اندازه یا فرمت واحدی برای همه مجلات وجود ندارد. پیش از خروجی‌گرفتن، راهنمای رسمی نشریه را بررسی کنید: عرض نهایی ستون، محدودیت فایل، فرمت موردقبول، سیاست فونت و الزامات تصاویر ترکیبی ممکن است متفاوت باشد.",
+              "در صورت امکان یک نسخه قابل ویرایش با لایه‌ها و یک نسخه مناسب ارسال به ژورنال نگه دارید. از تبدیل بی‌دلیل متن و خطوط وکتوری به تصاویر پیکسلی خودداری کنید."
+            ]
+          },
+          {
+            "heading": "۶. بازبینی علمی را از بازبینی گرافیکی جدا کنید",
+            "paragraphs": [
+              "در مرحله اول، مسیرها، جهت فلش‌ها، نام‌گذاری و سازگاری اجزای تصویر با داده‌های مقاله را بررسی کنید. سپس در مرحله دوم، تراز عناصر، فاصله‌ها، کنتراست و اندازه نوشته‌ها را کنترل کنید. تأیید نهایی ادعاهای علمی باید با نویسندگان مقاله باشد.",
+              "اگر طراحی را برون‌سپاری می‌کنید، یک فهرست کوتاه از اجزای ضروری، منابع مرجع و فایل راهنمای مجله آماده کنید. این کار رفت‌وبرگشت اصلاحات را کاهش می‌دهد."
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "How to design a clear scientific figure for a research paper",
+        "seoTitle": "Scientific Figure Design Guide: Plan, Label and Export | BioPlot",
+        "description": "A practical guide to scientific figure design: define the visual message, organize pathways, label elements, use color meaningfully and check journal requirements.",
+        "category": "Scientific illustration",
+        "imageAlt": "Illustrated molecular signaling pathway with labeled proteins and directional arrows",
+        "intro": "An effective scientific figure does more than look polished. It communicates a specific research idea accurately and with little ambiguity. Before opening a drawing tool, decide what relationship, process, or finding a reader should take away. This practical guide walks through planning, design, and review.",
+        "sections": [
+          {
+            "heading": "1. Write the single main message",
+            "paragraphs": [
+              "Describe the intended takeaway in one sentence. For example, a stimulus activates one pathway and changes the abundance of a downstream protein. When a figure must communicate several independent findings, divide it into clearly labeled panels.",
+              "Consider the intended audience. A primary research figure may require method-specific detail, while a review article may benefit from a broader conceptual map."
+            ]
+          },
+          {
+            "heading": "2. Build a visual hierarchy before styling",
+            "paragraphs": [
+              "Sketch the layout using simple boxes, lines, and labels. Guide the eye from input to outcome. Place components within their biological compartments, and distinguish membranes, cytoplasm, nuclei, and tissues using consistent visual boundaries."
+            ],
+            "bullets": [
+              "Define the meaning of activation and inhibition arrows in a legend.",
+              "Keep objects at the same conceptual level visually consistent.",
+              "Move secondary details away from the main causal path."
+            ]
+          },
+          {
+            "heading": "3. Keep labels precise and readable",
+            "paragraphs": [
+              "Use consistent gene and protein notation, match abbreviations to the manuscript, and define unfamiliar terms in the caption. Avoid shrinking text to fit excessive detail; removing nonessential labels is often the better solution."
+            ]
+          },
+          {
+            "heading": "4. Use color to encode meaning",
+            "paragraphs": [
+              "Limit the palette and check contrast at the final viewing size. Reuse colors only when they represent the same kind of information. Review the design in grayscale so direction, categories, and relationships remain interpretable."
+            ]
+          },
+          {
+            "heading": "5. Follow the target journal's artwork instructions",
+            "paragraphs": [
+              "There is no single resolution or file format that suits every journal. Check the publisher's current artwork guide for final dimensions, accepted formats, fonts, and requirements for mixed line and raster figures.",
+              "Save an editable version alongside the final submission-ready export whenever possible. Avoid unnecessary rasterization of vector paths and text."
+            ]
+          },
+          {
+            "heading": "6. Separate scientific and visual review",
+            "paragraphs": [
+              "First verify biological relationships, arrow directions, labels, and alignment with the manuscript. Then review spacing, typography, colors, and consistency. Scientific claims must be approved by the manuscript's authors.",
+              "A concise brief with essential components and reference sources helps a designer work efficiently and reduces revision cycles."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "graphical-abstract-guide",
+      "image": "/images/services/graphical-abstract-800.webp",
+      "service": "graphical-abstract",
+      "date": "2026-11-28",
+      "fa": {
+        "title": "گرافیکال ابسترکت چیست و چگونه آن را طراحی کنیم؟",
+        "seoTitle": "گرافیکال ابسترکت چیست؟ راهنمای طراحی چکیده تصویری | بیوپلات",
+        "description": "راهنمای کاربردی طراحی گرافیکال ابسترکت مقاله؛ انتخاب پیام کلیدی، ساختار مسئله تا نتیجه، تفاوت با شکل شماتیک و اشتباهات رایج.",
+        "category": "گرافیکال ابسترکت",
+        "imageAlt": "نمونه چکیده تصویری علمی شامل سلول‌ها و فرایند زیستی",
+        "intro": "گرافیکال ابسترکت یا چکیده تصویری، پیام اصلی یک پژوهش را در قالب یک تصویر خلاصه می‌کند. هدف آن جایگزینی تمام متن مقاله نیست؛ بلکه کمک می‌کند خواننده در زمانی کوتاه سؤال پژوهش، رویکرد مطالعه یا یافته محوری را تشخیص دهد.",
+        "sections": [
+          {
+            "heading": "گرافیکال ابسترکت چه تفاوتی با شکل داخل مقاله دارد؟",
+            "paragraphs": [
+              "شکل داخل متن ممکن است نمودار داده، تصویر میکروسکوپی یا یک مکانیسم با جزئیات زیاد باشد. اما چکیده تصویری معمولاً روایت فشرده‌تری ارائه می‌کند. بنابراین کپی‌کردن یکی از شکل‌های مقاله و اضافه‌کردن چند آیکون، لزوماً یک گرافیکال ابسترکت مؤثر ایجاد نمی‌کند."
+            ]
+          },
+          {
+            "heading": "از میان نتایج مقاله، فقط پیام محوری را انتخاب کنید",
+            "paragraphs": [
+              "یک جمله کلیدی از بخش نتیجه‌گیری یا بحث استخراج کنید. سپس بررسی کنید کدام داده یا رابطه، آن پیام را پشتیبانی می‌کند. همه متغیرها و همه آزمون‌های آماری لازم نیست در چکیده تصویری دیده شوند؛ انتخاب آگاهانه مهم‌تر از فشرده‌کردن همه اطلاعات است."
+            ]
+          },
+          {
+            "heading": "یک مسیر خواندن مشخص بسازید",
+            "paragraphs": [
+              "بسته به نوع مطالعه، ساختار می‌تواند «مسئله ← روش ← یافته»، «محرک ← مکانیسم ← پیامد» یا «مقایسه دو گروه» باشد. از فلش، شماره مرحله یا تقسیم‌بندی فضایی به‌صورت سازگار استفاده کنید. شکل باید بدون نیاز به توضیح شفاهی طولانی قابل دنبال‌کردن باشد."
+            ],
+            "bullets": [
+              "شروع و پایان روایت را روشن کنید.",
+              "برای عناصر تکرارشونده از رنگ و شکل ثابت استفاده کنید.",
+              "جمله‌های بلند را به برچسب‌های کوتاه و دقیق تبدیل کنید."
+            ]
+          },
+          {
+            "heading": "با محدودیت‌های مجله هدف طراحی کنید",
+            "paragraphs": [
+              "پیش از نهایی‌کردن ترکیب‌بندی، بررسی کنید ژورنال گرافیکال ابسترکت را می‌پذیرد یا الزامی کرده است و چه ابعاد، نسبت تصویر و محدودیت متنی دارد. جزئیات می‌توانند با زمان تغییر کنند؛ مرجع نهایی، راهنمای رسمی همان مجله است."
+            ]
+          },
+          {
+            "heading": "سه اشتباه رایج را حذف کنید",
+            "paragraphs": [
+              "اشتباه اول استفاده از متن بسیار زیاد است که خواندن را سخت می‌کند. اشتباه دوم به‌کارگیری نمادها و فلش‌هایی با معنای نامشخص است. اشتباه سوم زیباسازی تصویری بدون بررسی درستی علمی روابط و ادعاهاست. هر سه مورد با یک بازبینی علمی و یک بازبینی ارتباط بصری قابل اصلاح‌اند."
+            ]
+          },
+          {
+            "heading": "برای سفارش طراحی چه اطلاعاتی آماده کنیم؟",
+            "paragraphs": [
+              "عنوان و چکیده مقاله، پیام کلیدی، گروه‌های مورد مقایسه، نتیجه اصلی و راهنمای نشریه را آماده کنید. اگر اجزای تصویری یا سبک خاصی مدنظرتان است، نمونه مرجع بفرستید؛ اما مطمئن شوید ادعای علمی نهایی دقیقاً با داده‌های پژوهش سازگار است."
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "What is a graphical abstract, and how do you design one?",
+        "seoTitle": "Graphical Abstract Design: A Practical Research Guide | BioPlot",
+        "description": "Learn how to plan a graphical abstract, choose the main message, build a visual narrative, avoid common mistakes and follow journal requirements.",
+        "category": "Graphical abstracts",
+        "imageAlt": "Biomedical graphical abstract showing cells and a biological process",
+        "intro": "A graphical abstract condenses the main message of a study into a single visual. It is not meant to replace every part of the article; it helps a reader grasp the research question, approach, or central result quickly.",
+        "sections": [
+          {
+            "heading": "How is it different from a manuscript figure?",
+            "paragraphs": [
+              "A figure inside a paper may show a data plot, microscopy image, or detailed molecular mechanism. A graphical abstract usually tells a more compact story. Reusing a figure and adding decorative icons does not necessarily produce an effective visual summary."
+            ]
+          },
+          {
+            "heading": "Choose the central message",
+            "paragraphs": [
+              "Start with a single statement from the conclusions or discussion. Identify the result or relationship that best supports it. You do not need every variable, analysis, or statistical test in the graphical abstract; thoughtful selection matters more than squeezing in detail."
+            ]
+          },
+          {
+            "heading": "Create an obvious reading path",
+            "paragraphs": [
+              "Depending on the work, you might use question → approach → finding, trigger → mechanism → outcome, or a comparison between groups. Use arrows, numbering, and spatial grouping consistently so that the graphic is understandable without a long spoken explanation."
+            ],
+            "bullets": [
+              "Make the beginning and endpoint clear.",
+              "Use consistent visual treatment for repeated concepts.",
+              "Replace long sentences with concise, accurate labels."
+            ]
+          },
+          {
+            "heading": "Design for the target journal",
+            "paragraphs": [
+              "Before finalizing the composition, check whether the journal accepts or requires a graphical abstract and follow its current file size, dimensions, ratio, and text rules. Journal instructions are the final authority and may change."
+            ]
+          },
+          {
+            "heading": "Avoid three common mistakes",
+            "paragraphs": [
+              "First, excessive text makes a graphic hard to scan. Second, ambiguous symbols or arrows obscure relationships. Third, visual polish cannot compensate for inaccurate biological claims. A separate scientific review and visual-communication review can address these issues."
+            ]
+          },
+          {
+            "heading": "What should you include in a design brief?",
+            "paragraphs": [
+              "Provide the manuscript title and abstract, central message, major comparisons, principal finding, and target-journal instructions. Relevant examples can clarify style, but scientific claims in the final artwork must agree with the actual research."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "scientific-poster-guide",
+      "image": "/images/services/conference-poster-800.webp",
+      "service": "scientific-poster",
+      "date": "2026-11-28",
+      "fa": {
+        "title": "راهنمای طراحی پوستر علمی حرفه‌ای برای کنفرانس",
+        "seoTitle": "آموزش طراحی پوستر علمی و کنفرانسی | راهنمای بیوپلات",
+        "description": "مراحل ساخت پوستر علمی خوانا برای همایش: انتخاب پیام، ساختار بخش‌ها، تایپوگرافی، نمودارها، ابعاد و کنترل خروجی چاپ.",
+        "category": "پوستر علمی",
+        "imageAlt": "نمونه پوستر علمی کنفرانسی با چیدمان منظم نتایج و نمودارهای پژوهشی",
+        "intro": "پوستر کنفرانسی قرار نیست نسخه بزرگ‌شده مقاله باشد. پوستر خوب به مخاطب کمک می‌کند در چند لحظه موضوع و مهم‌ترین نتیجه مطالعه را پیدا کند و سپس درباره جزئیات با پژوهشگر گفت‌وگو کند. در این راهنما، مسیر تهیه پوستر از انتخاب محتوا تا بررسی فایل نهایی را مرور می‌کنیم.",
+        "sections": [
+          {
+            "heading": "مخاطب و پیام اصلی را مشخص کنید",
+            "paragraphs": [
+              "قبل از انتخاب قالب، یک جمله درباره اهمیت پژوهش و یک جمله درباره نتیجه اصلی آن بنویسید. همین دو جمله مبنای تیتر، تصویر مرکزی و چیدمان بخش نتایج می‌شوند. اگر لازم باشد مخاطب چند دقیقه مقدمه بخواند تا موضوع را بفهمد، بهتر است طرح را ساده‌تر کنید."
+            ]
+          },
+          {
+            "heading": "چیدمان را با دستورالعمل همایش هماهنگ کنید",
+            "paragraphs": [
+              "ابعاد و جهت عمودی یا افقی پوستر باید از فراخوان رسمی کنفرانس گرفته شود. ابتدا فضای لازم برای عنوان، نویسندگان، وابستگی سازمانی و لوگوهای موردنیاز را مشخص کنید. سپس بخش‌های زمینه، روش، نتایج و جمع‌بندی را بر اساس میزان اهمیت واقعی آن‌ها تقسیم کنید."
+            ]
+          },
+          {
+            "heading": "یافته‌ها را به جای متن طولانی برجسته کنید",
+            "paragraphs": [
+              "نتیجه محوری بهتر است در مرکز توجه باشد؛ به‌ویژه با نمودارها، تصاویر آزمایشگاهی یا دیاگرام ساده که همراه با برچسب و کپشن دقیق ارائه شوند. متن هر بخش باید برای خواندن در فضای نمایش پوستر مناسب باشد، نه اینکه جزئیات کامل مقاله را تکرار کند."
+            ],
+            "bullets": [
+              "یک نمودار خوانا را به چند نمودار بسیار ریز ترجیح دهید.",
+              "محورهای نمودار، واحدها و علائم را بررسی کنید.",
+              "برای هر تصویر، منبع یا اجازه استفاده لازم را مشخص کنید."
+            ]
+          },
+          {
+            "heading": "تایپوگرافی و کنتراست را در اندازه واقعی بسنجید",
+            "paragraphs": [
+              "اندازه فونت مناسب به ابعاد پوستر، فاصله معمول خواندن و دستورالعمل رویداد بستگی دارد. پیش از ارسال نهایی، پوستر را در ابعاد یا بزرگ‌نمایی نزدیک به استفاده واقعی بررسی کنید. تیترها باید از متن بدنه متمایز باشند و پس‌زمینه نباید خواندن نمودارها را سخت کند."
+            ]
+          },
+          {
+            "heading": "برای چاپ یا نمایش دیجیتال خروجی جداگانه بگیرید",
+            "paragraphs": [
+              "اگر ارائه به‌صورت چاپی است، از چاپخانه درباره فرمت، حاشیه برش و مشخصات رنگ سؤال کنید. برای پوستر دیجیتال، نسبت تصویر، حجم فایل و شرایط نمایشگر را کنترل کنید. نسخه قابل ویرایش را حفظ کنید تا اصلاح نهایی نام نویسندگان یا داده‌ها به‌سادگی انجام شود."
+            ]
+          },
+          {
+            "heading": "یک چک نهایی پیش از تحویل",
+            "paragraphs": [
+              "نام‌ها و وابستگی‌های سازمانی، عنوان، آمار و واحدها، کپشن نمودارها، لینک و QR در صورت استفاده، و سازگاری نتایج با نسخه پذیرفته‌شده چکیده را بازبینی کنید. بهتر است یک نفر دیگر پوستر را بدون توضیح شما نگاه کند و پیام اصلی را بازگو کند."
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "How to make a clear research poster for a conference",
+        "seoTitle": "Scientific Poster Design Guide for Researchers | BioPlot",
+        "description": "Plan a readable scientific conference poster: message, section hierarchy, figures, typography, print and digital export, and the final quality check.",
+        "category": "Scientific posters",
+        "imageAlt": "Research conference poster layout with charts, scientific figures and clear sections",
+        "intro": "A conference poster is not simply an enlarged paper. A useful poster helps visitors find the research question and main result quickly, then invites a conversation with the presenter. Here is a practical path from content selection to delivery.",
+        "sections": [
+          {
+            "heading": "Define your audience and takeaway",
+            "paragraphs": [
+              "Write one sentence about why the study matters and another about its primary conclusion. Use these to guide the headline, main visual, and results section. If the audience must read several minutes of background before understanding the topic, simplify the story."
+            ]
+          },
+          {
+            "heading": "Follow the conference specifications",
+            "paragraphs": [
+              "Obtain poster dimensions and orientation from the event's official instructions. Reserve space for title, authors, affiliations, and required logos. Allocate the remaining area to background, methods, results, and conclusion according to their actual importance."
+            ]
+          },
+          {
+            "heading": "Make results more visible than paragraphs",
+            "paragraphs": [
+              "A central graph, experimental image, or simple diagram often explains more than a dense text block. Figures need accurate labels and concise captions. The poster should help readers grasp the study, not duplicate every paragraph of the manuscript."
+            ],
+            "bullets": [
+              "Choose one readable figure over several tiny ones.",
+              "Check plot axes, measurement units, and legends.",
+              "Confirm attribution and permissions for external visuals."
+            ]
+          },
+          {
+            "heading": "Check typography and contrast at viewing size",
+            "paragraphs": [
+              "Appropriate font sizes depend on the poster format, expected viewing distance, and event requirements. Review the design at a realistic scale. Separate headings from body text and avoid backgrounds that interfere with figures or plots."
+            ]
+          },
+          {
+            "heading": "Prepare the correct delivery files",
+            "paragraphs": [
+              "For printing, ask the print provider about format, bleed, and color specifications. For digital posters, confirm display ratio, file size, and presentation platform rules. Keep an editable master for last-minute updates to author names or data."
+            ]
+          },
+          {
+            "heading": "Run a final accuracy check",
+            "paragraphs": [
+              "Verify names, affiliations, statistics, units, chart captions, QR codes, and consistency with the accepted abstract. A colleague who has not seen the work before should be able to identify the main conclusion without guidance."
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

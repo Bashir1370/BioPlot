@@ -13,12 +13,13 @@
   var pathname = location.pathname.replace(/\/+$/, '') || '/';
   var isService = /^\/services\/(fa|en)\/(scientific-illustration|graphical-abstract|scientific-poster)$/.test(pathname);
   var isOrderPage = pathname === '/design' || pathname === '/orders';
-  if (pathname !== '/' && !isService && !isOrderPage) return;
+  var isBlog = /^\/blog\/(fa|en)(?:\/[a-z0-9-]+)?$/.test(pathname);
+  if (pathname !== '/' && !isService && !isOrderPage && !isBlog) return;
 
   function language() {
     // Service-page URLs are explicitly localized; never let a saved Home
     // preference override the language actually displayed on these pages.
-    var serviceLocale = pathname.match(/^\/services\/(fa|en)\//);
+    var serviceLocale = pathname.match(/^\/(?:services|blog)\/(fa|en)(?:\/|$)/);
     if (serviceLocale) return serviceLocale[1];
     try {
       var stored = localStorage.getItem('bioplot-lang');
@@ -94,7 +95,7 @@
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
     document.head.appendChild(script);
-    send('page_view', { page_title: isService ? document.title : 'BioPlot' });
+    send('page_view', { page_title: (isService || isBlog) ? document.title : 'BioPlot' });
   }
 
   function forgetGaCookies() {
