@@ -58,3 +58,10 @@
   .home-shell .home-brand-intro h2 {font-size: clamp(21px, 5.3vw, 27px);}
   .home-shell .home-brand-intro p {font-size: 14px;line-height: 2.05;}
 }
+
+/* Keep the brand heading centered; align only long descriptive lines. */
+.home-shell .home-brand-intro p {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+}
