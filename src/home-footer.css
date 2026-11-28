@@ -32,3 +32,10 @@
 .bioplot-analytics-enabled .home-footer-analytics-settings{display:inline-flex}
 .home-footer-analytics-settings:hover{color:#8de6d8;text-decoration:underline;text-underline-offset:3px}
 .home-footer-analytics-settings:focus-visible{outline:2px solid #9de4d8;outline-offset:5px;border-radius:5px}
+
+/* Keep contact/navigation untouched; only descriptive footer copy is justified. */
+.home-footer-description {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+}
