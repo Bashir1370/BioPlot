@@ -181,3 +181,10 @@
 /* Give the services heading more breathing room below the Home banner. */
 .home-shell .home-content > .home-order-services{padding-top:90px}
 @media(max-width:820px){.home-shell .home-content > .home-order-services{padding-top:48px}}
+
+/* Service card explanations read as editorial copy, not controls. */
+.home-shell .home-order-service-content p {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+}

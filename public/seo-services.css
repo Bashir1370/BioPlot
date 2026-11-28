@@ -41,3 +41,40 @@ html[lang="fa"] .seo-service-shell .steps li:nth-child(3)::before{content:"۰۳"
 .service-faq-list dd{margin:10px 0 0;color:#55727a;line-height:2}
 @media(max-width:850px){.service-faq-list{grid-template-columns:1fr}}
 @media(max-width:520px){.service-editorial{padding:26px 0}.service-faq-list>div{padding:16px}}
+
+
+/* Editorial reading rhythm across static service pages and the learning hub.
+   Justify reading text only; headings, menus, buttons and data remain aligned
+   as designed. The final line stays at its natural start (RTL/LTR aware). */
+.seo-service-shell :is(
+  .blog-prose p,
+  .blog-prose li,
+  .blog-lead,
+  .blog-card-content p,
+  .blog-index-heading p,
+  .blog-article-cta p,
+  .blog-article-image figcaption,
+  .hero .lead,
+  .section-heading p,
+  .feature-list li,
+  .steps li,
+  .service-editorial > p,
+  .service-faq-list dd,
+  .example figcaption
+) {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+}
+html[lang="en"] .seo-service-shell :is(
+  .blog-prose p,
+  .blog-prose li,
+  .blog-lead,
+  .blog-card-content p,
+  .blog-index-heading p,
+  .blog-article-cta p,
+  .hero .lead,
+  .section-heading p,
+  .service-editorial > p,
+  .service-faq-list dd
+) { hyphens: auto; }
