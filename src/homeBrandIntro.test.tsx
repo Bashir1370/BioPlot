@@ -91,6 +91,8 @@ describe('BioPlot Home brand introduction', () => {
     expect(admin).toContain('HOME_BRAND_INTRO_FIELDS.map');
     expect(admin).toContain('brandIntro: content.brandIntro');
     expect(admin).toContain('معرفی مستقل برند در Home');
+    expect(style).toContain('margin: clamp(28px, 3vw, 40px) auto 0;');
+    expect(style).toContain('margin-top: 22px;');
     expect(style).toContain('@media (max-width: 767px)');
   });
 });
