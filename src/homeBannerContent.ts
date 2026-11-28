@@ -5,7 +5,7 @@ export const HOME_BANNER_DEFAULTS: HomeBannerContent = {
   fa: {
     title: 'ما براتون شکل‌های علمی و آکادمیک طراحی می‌کنیم',
     subtitle: 'سریع، دقیق و باکیفیت',
-    primaryText: 'سفارش طراحی بده',
+    primaryText: 'سفارش طراحی',
     secondaryText: 'نمونه کارمون رو ببین',
   },
   en: {
@@ -20,7 +20,9 @@ export function normalizeHomeBanner(value: unknown): HomeBannerContent {
   return Object.fromEntries((['fa', 'en'] as const).map(locale => [locale,
     Object.fromEntries(HOME_BANNER_FIELDS.map(key => [key,
       typeof input?.[locale]?.[key] === 'string'
-        ? (key === 'title' ? input[locale]![key]!.replace(/[.。]+\s*$/u, '') : input[locale]![key])
+        ? (key === 'title' ? input[locale]![key]!.replace(/[.。]+\s*$/u, '')
+          : key === 'primaryText' && locale === 'fa' && ['کارت رو بسپر به ما', 'کارت رو بسپار به ما', 'سفارش طراحی بده'].includes(input[locale]![key]!.trim())
+            ? 'سفارش طراحی' : input[locale]![key])
         : HOME_BANNER_DEFAULTS[locale][key],
     ])),
   ])) as HomeBannerContent;

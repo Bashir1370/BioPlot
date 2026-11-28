@@ -42,6 +42,16 @@ describe('Photographic Home banner',()=>{
   expect(copy.fa.primaryText).toBe(HOME_BANNER_DEFAULTS.fa.primaryText);
   expect(copy.fa.secondaryText).toBe(HOME_BANNER_DEFAULTS.fa.secondaryText);
  });
+ it('updates the existing Persian call to action including saved CMS legacy labels',()=>{
+  for (const original of ['کارت رو بسپر به ما','کارت رو بسپار به ما','سفارش طراحی بده']) {
+   const updated = normalizeHomeBanner({fa:{primaryText:original}});
+   expect(updated.fa.primaryText).toBe('سفارش طراحی');
+   expect(updated.fa.title).toBe(HOME_BANNER_DEFAULTS.fa.title);
+  }
+  const edited = normalizeHomeBanner({fa:{primaryText:'درخواست پروژه ویژه'}});
+  expect(edited.fa.primaryText).toBe('درخواست پروژه ویژه');
+  expect(HOME_BANNER_DEFAULTS.fa.primaryText).toBe('سفارش طراحی');
+ });
  it('rejects oversized banner copy before writing',async()=>{
   const content={...structuredClone(HOME_TEXT_DEFAULTS),banner:structuredClone(HOME_BANNER_DEFAULTS)};
   content.banner.fa.subtitle='x'.repeat(2001);
