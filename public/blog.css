@@ -12,8 +12,8 @@ body.blog-body{background:#f6faf9;color:#173642}
 .blog-index-heading h1{font-size:clamp(31px,4.6vw,49px);line-height:1.5;margin:0 0 14px;color:#153844}
 .blog-index-heading p{font-size:clamp(15px,1.5vw,18px);color:#5a7882;line-height:2.1;margin:0 auto}
 .blog-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.blog-card{min-width:0;border:1px solid #dcebe9;border-radius:19px;overflow:hidden;background:#fff;box-shadow:0 12px 30px #133c4610;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
-.blog-card:hover{transform:translateY(-4px);box-shadow:0 19px 45px #133c461b}
+.blog-card{min-width:0;border:1px solid #c6dcda;border-radius:19px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(19,60,70,.09);display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.blog-card:hover{transform:translateY(-4px);border-color:#a8ceca;box-shadow:0 19px 45px rgba(19,60,70,.14)}
 .blog-card-image{display:block;background:#eef8f7;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid #e1eeeb}
 .blog-card-image img{display:block;width:100%;height:100%;object-fit:contain;padding:12px}
 .blog-card-content{padding:21px 22px 24px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
@@ -54,3 +54,9 @@ body.blog-body{background:#f6faf9;color:#173642}
 .blog-body .home-header-nav li>a[href^="/blog/"]{color:#087f79}
 @media(max-width:980px){.blog-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.blog-article{max-width:800px}}
 @media(max-width:650px){.blog-container{width:min(100% - 28px,520px);padding-bottom:55px}.blog-cards,.blog-related .blog-cards{grid-template-columns:1fr;gap:15px}.blog-index-heading{margin:24px auto 32px}.blog-card-content{padding:18px}.blog-article-image{padding:8px;border-radius:13px}.blog-lead{font-size:15px}.blog-article-cta{padding:20px}.blog-cta-actions a{width:100%}.blog-breadcrumb{font-size:12px}.blog-body .home-header-nav{display:none}}
+
+
+/* Hide the editorial heading visually on listing pages only; keep H1 for
+   accessibility and for search crawlers. Article H1 headings remain visible. */
+.blog-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.blog-index-cards{margin-top:clamp(4px,1.2vw,18px)}
