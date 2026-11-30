@@ -28,10 +28,10 @@ describe('Admin article editor foundation',()=>{
  it('accepts a portable uploaded image path on both production and staging',()=>{
   const article=blankBlogArticle();
   article.slug='my-new-guide';
-  article.image='/api/supabase/storage/v1/object/public/bioplot-studio-media/blog/f471b834-282c-42e8-8ef8-abcabcabcabc.webp';
+  article.image='/api/supabase/storage/v1/object/public/public-assets/blog/f471b834-282c-42e8-8ef8-abcabcabcabc.webp';
   expect(()=>validateBlogDraft(article)).not.toThrow();
   const source=readFileSync('scripts/build_blog.py','utf8');
-  expect(source).toContain('bioplot-studio-media/blog/');
+  expect(source).toContain('(?:public-assets|bioplot-studio-media)/blog/');
  });
  it('enforces admin-only RLS for reading and writing drafts',()=>{
   const sql=readFileSync('supabase/migrations/20261130110000_blog_article_drafts.sql','utf8');
