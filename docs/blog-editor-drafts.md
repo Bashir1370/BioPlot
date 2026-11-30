@@ -6,7 +6,7 @@ The new /admin/blog page lets authenticated BioPlot admins copy existing article
 
 Apply supabase/migrations/20261130110000_blog_article_drafts.sql in the intended Supabase project before attempting to save drafts. Frontend deployment does not execute SQL migrations automatically.
 
-The new table enables row-level security, and every read/write is limited to users passing is_bioplot_admin(). The existing published article content and CMS tables are untouched. Reusing the public bioplot-studio-media bucket does not expose customer/private files.
+The new table enables row-level security, and every read/write is limited to users passing is_bioplot_admin(). The existing published article content and CMS tables are untouched. Blog covers use the already-provisioned public `public-assets` bucket with the admin-only `public_assets_admin_insert` policy from the BioPlot foundation. They are public marketing images, not customer/private attachments. If the bucket or policy was not installed in this Supabase project, run the idempotent repair migration `supabase/migrations/20261130121500_blog_cover_storage.sql` from the Supabase SQL editor. It affects only `public-assets` blog-cover access; do not run the whole historical schema again.
 
 ## Publishing boundary
 
