@@ -16,7 +16,7 @@ describe('Dashboard sidebar for signed-in accounts',()=>{
   await act(async()=>root.render(<UserDashboard/>));
   const sidebar=host.querySelector('.workspace-sidebar')!;
   const links=Array.from(sidebar.querySelectorAll('nav>a,nav>button'));
-  expect(links.map(el=>el.textContent)).toEqual(admin?['خانه','پروفایل','لیست سفارش‌ها','ویرایش محتوای سایت']:['خانه','پروفایل','لیست سفارش‌ها','ثبت سفارش جدید']);
+  expect(links.map(el=>el.textContent)).toEqual(admin?['خانه','پروفایل','لیست سفارش‌ها','مقالات مجله آموزشی','ویرایش محتوای سایت']:['خانه','پروفایل','لیست سفارش‌ها','ثبت سفارش جدید']);
   expect(links[0].getAttribute('href')).toBe('/');
   expect(links[2].getAttribute('href')).toBe(admin?'/admin/orders':'/orders');
   if(!admin){
