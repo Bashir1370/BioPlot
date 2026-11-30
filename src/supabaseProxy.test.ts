@@ -53,6 +53,29 @@ describe('same-origin Supabase proxy',()=>{
   expect(response.status).toBe(200);
   expect(upstream).toHaveBeenCalledOnce();
  });
+ it('forwards protected Edge Function POST requests with the current user JWT',async()=>{
+  const payload=JSON.stringify({slug:'scientific-figure-design-guide',revision:2});
+  const upstream=vi.fn(async(request:Request)=>{
+   expect(request.url).toBe('https://project.supabase.co/functions/v1/request-blog-staging');
+   expect(request.method).toBe('POST');
+   expect(request.headers.get('authorization')).toBe('Bearer session-jwt');
+   expect(request.headers.get('apikey')).toBe('sb_publishable_public');
+   expect(request.headers.get('cookie')).toBeNull();
+   expect(await request.text()).toBe(payload);
+   return new Response(JSON.stringify({ok:true,slug:'scientific-figure-design-guide',revision:2}),{
+    status:202,headers:{'content-type':'application/json'},
+   });
+  });
+  vi.stubGlobal('fetch',upstream);
+  const result=await onRequest({request:new Request('https://bioplot.pages.dev/api/supabase/functions/v1/request-blog-staging',{
+   method:'POST',
+   headers:{authorization:'Bearer session-jwt',apikey:'sb_publishable_public',cookie:'site-private', 'content-type':'application/json'},
+   body:payload,
+  }),env});
+  expect(result.status).toBe(202);
+  expect((await result.json()).ok).toBe(true);
+  expect(upstream).toHaveBeenCalledOnce();
+ });
  it('returns a real HTTP error when the upstream network fails',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>{throw new TypeError('Failed to fetch');}));
   const response=await onRequest({request:new Request('https://bioplot.pages.dev/api/supabase/auth/v1/user'),env});
