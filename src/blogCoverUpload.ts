@@ -60,6 +60,8 @@ export function describeBlogCoverUploadError(reason:unknown):string{
   return 'حجم تصویر از سقف مجاز Storage بیشتر است. تصویر کوچک‌تری انتخاب کنید.'+suffix+context;
  if(status===415 || /mime|content.?type|not allowed|unsupported|invalidmime/.test(detail+' '+errCode))
   return 'فرمت تصویر در تنظیمات مخزن مجاز نیست؛ JPG، PNG یا WebP را بررسی کنید.'+suffix+context;
+ if(/no content provided|nocontentprovided/.test(detail+' '+errCode))
+  return 'محتوای تصویر به Supabase Storage نرسیده است. فایل اکنون به‌صورت باینری ارسال می‌شود؛ اگر این خطا تکرار شد، پراکسی /api/supabase/storage در هاست باید طوری اصلاح شود که بدنهٔ POST را کامل منتقل کند.'+suffix+context;
  if(detail.includes('fetch') || detail.includes('network') || detail.includes('timeout') || status===502 || status===503)
   return 'ارتباط با سرویس تصاویر برقرار نشد. اتصال شبکه و مسیر /api/supabase/storage را بررسی کنید.'+suffix+context;
  if(/invalidkey|invalid key|invalid path|invalidpath|duplicate|resourcealreadyexists/.test(detail+' '+errCode))
@@ -74,7 +76,14 @@ export async function uploadBlogCover(file:File):Promise<string>{
  const ext=EXTENSION[file.type];
  const filename=crypto.randomUUID()+'.'+ext;
  const storagePath='blog/'+filename;
- const {error}=await supabase.storage.from(BLOG_COVER_BUCKET).upload(storagePath,file,{
+ // A File/Blob makes storage-js use multipart/form-data. Our same-origin
+ // /api/supabase proxy can forward metadata while losing multipart payload.
+ // Send raw bytes instead: storage-js uses application-specific content-type
+ // and the actual ArrayBuffer as the POST body, without FormData wrapping.
+ const bytes=await file.arrayBuffer();
+ if(bytes.byteLength!==file.size || bytes.byteLength===0)
+  throw new Error('خواندن محتوای تصویر کامل نشد. فایل را دوباره انتخاب کنید.');
+ const {error}=await supabase.storage.from(BLOG_COVER_BUCKET).upload(storagePath,bytes,{
   contentType:file.type,
   upsert:false,
   cacheControl:'3600',
