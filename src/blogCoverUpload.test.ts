@@ -22,7 +22,7 @@ const img=(type:string,size=500)=>{
  if(size>0)bytes[0]=137;
  const file=new File([bytes],'cover',{type});
  // jsdom's File may not implement arrayBuffer; real browsers do.
- Object.defineProperty(file,'arrayBuffer',{value:async()=>bytes.buffer});
+ Object.defineProperty(file,'arrayBuffer',{value:async()=>bytes.buffer,configurable:true});
  return file;
 };
 
