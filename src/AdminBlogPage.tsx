@@ -3,6 +3,7 @@ import {getAdminSessionState,signOutAdmin} from './adminAuth';
 import {uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from './blogCoverUpload';
 import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
+import {requestBlogStaging,type BlogStagingRequest} from './blogStagingPublisher';
 import './admin-blog.css';
 
 const names:Record<BlogArticle['service'],string>={
@@ -30,12 +31,13 @@ export function AdminBlogPage(){
  const [article,setArticle]=useState<BlogArticle|null>(null);
  const [revision,setRevision]=useState<number|null>(null);
  const [language,setLanguage]=useState<BlogLocale>('fa');
- const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[uploading,setUploading]=useState(false);
+ const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[uploading,setUploading]=useState(false),[publishing,setPublishing]=useState(false);
  const [dirty,setDirty]=useState(false),[preview,setPreview]=useState(false);
  const [message,setMessage]=useState(''),[error,setError]=useState('');
  const [storageReady,setStorageReady]=useState(true);
+ const [stagingRequest,setStagingRequest]=useState<BlogStagingRequest|null>(null);
  const saveLock=useRef(false);
- const busy=saving||uploading;
+ const busy=saving||uploading||publishing;
  const entries=useMemo(()=>{
   const merged=new Map<string,{article:BlogArticle;revision:number|null;kind:'existing'|'draft'}>();
   for(const item of blogInitialArticles)merged.set(item.slug,{article:item,revision:null,kind:'existing'});
@@ -55,10 +57,10 @@ export function AdminBlogPage(){
  useEffect(()=>{const before=(event:BeforeUnloadEvent)=>{if(dirty||busy){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',before);return()=>window.removeEventListener('beforeunload',before);},[dirty,busy]);
  const edit=(next:BlogArticle,version:number|null)=>{
   if(dirty&&!window.confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;
-  setArticle(copyBlogArticle(next));setRevision(version);setLanguage('fa');setDirty(false);setPreview(false);setMessage('');setError('');
+  setArticle(copyBlogArticle(next));setRevision(version);setLanguage('fa');setDirty(false);setPreview(false);setMessage('');setError('');setStagingRequest(null);
  };
  const change=(fn:(previous:BlogArticle)=>BlogArticle)=>{
-  setArticle(current=>current?fn(current):current);setDirty(true);setMessage('');setError('');
+  setArticle(current=>current?fn(current):current);setDirty(true);setMessage('');setError('');setStagingRequest(null);
  };
  const setField=(key:Exclude<keyof BlogTranslation,'sections'>,value:string)=>change(current=>({...current,[language]:{...current[language],[key]:value}}));
  const sections=(next:BlogSection[])=>change(current=>({...current,[language]:{...current[language],sections:next}}));
@@ -72,7 +74,7 @@ export function AdminBlogPage(){
   try{
    const saved=await saveBlogDraft(article,revision);
    setRows(items=>[saved,...items.filter(i=>i.slug!==saved.slug)]);
-   setRevision(saved.revision);setDirty(false);setMessage('پیش‌نویس با موفقیت در Supabase ذخیره شد. نسخه عمومی سایت تغییر نکرده است.');
+   setRevision(saved.revision);setDirty(false);setStagingRequest(null);setMessage('پیش‌نویس با موفقیت در Supabase ذخیره شد. نسخه عمومی سایت تغییر نکرده است.');
   }catch(cause){setError(cause instanceof Error?cause.message:'ذخیره انجام نشد؛ تغییرات در فرم باقی مانده‌اند.');}
   finally{saveLock.current=false;setSaving(false);}
  };
@@ -80,9 +82,20 @@ export function AdminBlogPage(){
   if(!article||revision===null||busy)return;
   if(!window.confirm('این پیش‌نویس حذف شود؟ نسخه مقاله منتشرشده (در صورت وجود) همچنان در سایت باقی می‌ماند.'))return;
   setSaving(true);setError('');
-  try{await deleteBlogDraft(article.slug,revision);setRows(v=>v.filter(x=>x.slug!==article.slug));setArticle(null);setRevision(null);setDirty(false);setMessage('پیش‌نویس حذف شد؛ هیچ صفحه منتشرشده‌ای تغییر نکرد.');}
+  try{await deleteBlogDraft(article.slug,revision);setRows(v=>v.filter(x=>x.slug!==article.slug));setArticle(null);setRevision(null);setDirty(false);setStagingRequest(null);setMessage('پیش‌نویس حذف شد؛ هیچ صفحه منتشرشده‌ای تغییر نکرد.');}
   catch(e){setError(e instanceof Error?e.message:'حذف انجام نشد.');}
   finally{setSaving(false);}
+ };
+ const publishStaging=async()=>{
+  if(!article||revision===null||busy||dirty||blogPublicationIssues(article).length>0)return;
+  if(!window.confirm('پیش‌نویس ذخیره‌شده نسخه '+revision+' به Staging ارسال شود؟ تا زمان موفقیت GitHub Actions تغییری در سایت ایجاد نمی‌شود.'))return;
+  setPublishing(true);setError('');setMessage('');setStagingRequest(null);
+  try{
+   const queued=await requestBlogStaging(article.slug,revision);
+   setStagingRequest(queued);
+   setMessage('درخواست انتشار آزمایشی ثبت شد. این پیام به معنای اتمام Deploy نیست؛ پس از سبزشدن GitHub Actions، صفحات Staging را بررسی کنید.');
+  }catch(cause){setError(cause instanceof Error?cause.message:'ارسال درخواست انتشار انجام نشد.');}
+  finally{setPublishing(false);}
  };
  const upload=(event:ChangeEvent<HTMLInputElement>)=>{
   const file=event.target.files?.[0];event.target.value='';
@@ -109,8 +122,9 @@ export function AdminBlogPage(){
   </header>
   <main className="blog-admin-main">
    <div className="blog-admin-intro"><div><span>BIOPLOT · EDITORIAL DESK</span><h1>مدیریت مقالات مجله آموزشی</h1><p>ساخت و ویرایش مقاله‌های فارسی و انگلیسی، تنظیمات سئو، تصاویر، پیش‌نمایش و ذخیره امن پیش‌نویس‌ها.</p></div><button type="button" onClick={()=>edit(blankBlogArticle(),null)}>+ مقاله جدید</button></div>
-   <div className="blog-admin-note" role="note"><strong>محیط پیش‌نویس</strong> — ذخیره در این صفحه، سایت عمومی یا گوگل را تغییر نمی‌دهد. برای انتشار مقاله با HTML قابل ایندکس، در مرحله بعد گردش‌کار انتشار و بازسازی سایت را به این پنل متصل می‌کنیم.</div>
+   <div className="blog-admin-note" role="note"><strong>فرآیند انتشار</strong> — ابتدا پیش‌نویس را ذخیره کنید؛ سپس با «ارسال به Staging» از آن نسخه دقیق، HTML فارسی و انگلیسی تولید می‌شود. پس از موفقیت GitHub Actions، هر دو نسخه را بررسی کنید. انتشار Production همچنان نیازمند تأیید جداگانه است.</div>
    {message&&<p className="blog-admin-message" role="status">{message}</p>}
+    {stagingRequest&&<div className="blog-admin-staging-result" role="status"><strong>درخواست نسخه {stagingRequest.revision} ثبت شد؛ وضعیت Deploy را در GitHub بررسی کنید.</strong><div><a href={stagingRequest.workflowUrl} target="_blank" rel="noreferrer">مشاهده GitHub Actions</a><a href={stagingRequest.previewFa} target="_blank" rel="noreferrer">پیش‌نمایش فارسی در Staging</a><a href={stagingRequest.previewEn} target="_blank" rel="noreferrer">English Staging preview</a></div><small>این لینک‌ها فقط پس از موفقیت Workflow به نسخه جدید اشاره می‌کنند؛ درخواست ثبت‌شده به معنای انتشار کامل نیست.</small></div>}
    {error&&<p className="blog-admin-error" role="alert">{error}</p>}
    <div className="blog-admin-layout">
     <aside className="blog-admin-list"><div className="blog-admin-list-head"><h2>مقالات</h2><button type="button" disabled={loading} onClick={()=>void refresh()}>بازیابی</button></div>
@@ -150,7 +164,7 @@ export function AdminBlogPage(){
        </div>
       </div>}
       {issues.length>0&&<p className="blog-admin-check" role="note"><strong>موارد لازم پیش از انتشار:</strong> {issues.slice(0,3).join(' | ')}</p>}
-      <div className="blog-admin-bottom"><button type="button" className="blog-admin-save" disabled={busy||!storageReady} onClick={()=>void save()}>{saving?'در حال ذخیره…':'ذخیره پیش‌نویس'}</button>{revision!==null&&<button type="button" className="blog-admin-delete" disabled={busy} onClick={()=>void erase()}>حذف پیش‌نویس</button>}{dirty&&<span>تغییرات ذخیره‌نشده</span>}</div>
+      <div className="blog-admin-bottom"><button type="button" className="blog-admin-save" disabled={busy||!storageReady} onClick={()=>void save()}>{saving?'در حال ذخیره…':'ذخیره پیش‌نویس'}</button><button type="button" className="blog-admin-stage" disabled={busy||dirty||revision===null||issues.length>0||!storageReady} onClick={()=>void publishStaging()}>{publishing?'در حال ارسال…':'ارسال به Staging'}</button>{revision!==null&&<button type="button" className="blog-admin-delete" disabled={busy} onClick={()=>void erase()}>حذف پیش‌نویس</button>}{dirty&&<span>تغییرات ذخیره‌نشده</span>}</div>
      </>}
     </section>
    </div>

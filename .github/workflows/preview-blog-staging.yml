@@ -1,0 +1,91 @@
+name: BioPlot - Preview Editorial Draft in Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Saved article slug (lowercase letters, digits, hyphens)'
+        required: true
+        type: string
+      revision:
+        description: 'Exact saved draft revision'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Same lock as regular Staging deployments: FTPS writers must not overlap.
+concurrency:
+  group: bioplot-deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  editorial-preview:
+    name: Render validated saved draft to Staging only
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: staging
+    steps:
+      - name: Checkout reviewed website source
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run repository tests before overlay
+        run: npm test
+
+      - name: Test Staging overlay validation and revision checks
+        run: python3 -m unittest discover -s scripts -p 'test_stage_blog_draft.py'
+
+      - name: Apply one saved and validated draft to temporary worktree
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+          ARTICLE_REVISION: ${{ inputs.revision }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/stage_blog_draft.py
+
+      - name: Build crawlable bilingual preview with cards and SEO
+        run: npm run build
+
+      - name: Validate preview and prevent Staging indexing
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
+          test -s dist/sitemap.xml
+          test -s dist/index.html
+          test -d dist/assets
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          python3 scripts/noindex_staging_blog.py
+          echo "Validated staging-only HTML for $ARTICLE_SLUG."
+
+      - name: Upload Staging preview using verified FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+        run: python3 .github/scripts/deploy_ftps.py
+
+      - name: Display Staging preview links
+        if: success()
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          echo "Review both pages before any Production release:"
+          echo "https://staging.bioplot.ir/blog/fa/$ARTICLE_SLUG/"
+          echo "https://staging.bioplot.ir/blog/en/$ARTICLE_SLUG/"
+          echo "Preview is temporary and does NOT modify committed articles.json or Production."

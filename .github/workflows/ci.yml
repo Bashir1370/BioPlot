@@ -11,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate FTPS deployment script
-        run: python3 -m py_compile .github/scripts/deploy_ftps.py
+      - name: Validate FTPS and editorial preview scripts
+        run: |
+          python3 -m py_compile .github/scripts/deploy_ftps.py scripts/stage_blog_draft.py scripts/noindex_staging_blog.py
+          python3 -m unittest discover -s scripts -p 'test_stage_blog_draft.py'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
