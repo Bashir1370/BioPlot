@@ -106,7 +106,7 @@ export function AdminShowcasePage() {
   return <div className="admin-showcase" dir="rtl">
     <header className="admin-showcase-header">
       <a className="admin-showcase-brand" href="/"><span>B</span><div><strong>BioPlot Admin</strong><small>Portfolio Showcase</small></div></a>
-      <nav><a href="/">سایت</a><a href="/admin/library">کتابخانه</a><a href="/editor">ویرایشگر</a><div><small>{email}</small><button onClick={() => void signOutAdmin().then(() => location.href = '/admin/library')}>خروج</button></div></nav>
+      <nav><a href="/">سایت</a><a href="/admin/blog">مدیریت مقالات</a><a href="/admin/library">کتابخانه</a><a href="/editor">ویرایشگر</a><div><small>{email}</small><button onClick={() => void signOutAdmin().then(() => location.href = '/admin/library')}>خروج</button></div></nav>
     </header>
 
     <main className="admin-showcase-main">
