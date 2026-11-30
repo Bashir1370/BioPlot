@@ -16,26 +16,55 @@ export function validateBlogCoverFile(file:Pick<File,'type'|'size'>):string|null
  if(file.size>BLOG_COVER_MAX_BYTES)return 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.';
  return null;
 }
-type SupabaseErrorLike={message?:string;status?:number|string;statusCode?:number|string;code?:string};
+type SupabaseErrorLike={
+ message?:string;
+ status?:number|string;
+ statusCode?:number|string;
+ code?:string;
+ error?:string;
+};
+
+/** Supabase Storage can return HTTP 400 for multiple unrelated failures.
+ * Show a redacted, bounded excerpt of its real error rather than guessing
+ * that every HTTP 400 means broken bucket RLS. Never show credentials.
+ */
+function safeStorageDiagnostic(value:unknown):string{
+ if(typeof value!=='string')return '';
+ return value
+  .replace(/Bearer\s+\S+/gi,'Bearer [redacted]')
+  .replace(/(access_token|refresh_token|apikey|service_role|password)\s*["=:]\s*["']?[^"',\s}]+/gi,'$1=[redacted]')
+  .replace(/\beyJ[A-Za-z0-9_-]{40,}(?:\.[A-Za-z0-9_-]+){1,2}\b/g,'[redacted-token]')
+  .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[redacted-email]')
+  .replace(/[<>]/g,'')
+  .slice(0,280)
+  .trim();
+}
+
 export function describeBlogCoverUploadError(reason:unknown):string{
  const err=(reason??{}) as SupabaseErrorLike;
  const status=Number(err.statusCode??err.status??0);
- const code=String(err.code??'').toLowerCase();
- const detail=String(err.message??'').toLowerCase();
+ const code=safeStorageDiagnostic(err.code);
+ const raw=safeStorageDiagnostic(err.message??err.error);
+ const detail=raw.toLowerCase();
+ const errCode=code.toLowerCase();
+ const context=raw ? ' — پاسخ Storage: '+raw+(code?' ['+code+']':'') : (code ? ' — خطای Storage: '+code : '');
+ const suffix=status>0 ? ' (HTTP '+status+')' : '';
  if(status===401 || /jwt|unauthorized|invalid token/.test(detail))
-  return 'نشست ورود شما معتبر نیست. دوباره با حساب مدیر وارد شوید و آپلود را تکرار کنید.';
- if(status===403 || /row-level|row level|permission denied|not authorized|insufficient_privilege/.test(detail) || code==='42501')
-  return 'دسترسی آپلود در مخزن public-assets مجاز نیست. سیاست «public_assets_admin_insert» و حساب مدیر را در Supabase بررسی کنید.';
- if(status===404 || /bucket not found|bucket does not exist|not found/i.test(detail))
-  return 'مخزن public-assets در Supabase یافت نشد. Migration پایهٔ BioPlot مربوط به Storage را بررسی کنید.';
- if(status===413 || /too large|size limit|maximum file size|exceeds/.test(detail))
-  return 'حجم تصویر بیش از سقف مجاز در Supabase Storage است. تصویر کوچک‌تری انتخاب کنید.';
- if(status===415 || /mime|content.?type|not allowed|unsupported/.test(detail))
-  return 'فرمت تصویر در تنظیمات مخزن مجاز نیست؛ فقط JPG، PNG یا WebP بارگذاری کنید.';
+  return 'نشست ورود شما معتبر نیست. دوباره با حساب مدیر وارد شوید و آپلود را تکرار کنید.'+suffix+context;
+ if(status===403 || /row-level|row level|permission denied|not authorized|insufficient_privilege/.test(detail) || errCode==='42501' || errCode==='unauthorized')
+  return 'دسترسی آپلود در مخزن public-assets مجاز نیست. سیاست‌های Storage و حساب مدیر را بررسی کنید.'+suffix+context;
+ // Supabase Storage often uses HTTP 400 even for a missing bucket or bad type.
+ if(status===404 || /bucket not found|bucket does not exist|bucketnotfound|no such bucket/.test(detail+' '+errCode))
+  return 'مخزن public-assets در پروژه‌ای که سایت به آن متصل است پیدا نشد.'+suffix+context;
+ if(status===413 || /too large|size limit|maximum file size|exceeds|entitytoolarge|payloadtoolarge/.test(detail+' '+errCode))
+  return 'حجم تصویر از سقف مجاز Storage بیشتر است. تصویر کوچک‌تری انتخاب کنید.'+suffix+context;
+ if(status===415 || /mime|content.?type|not allowed|unsupported|invalidmime/.test(detail+' '+errCode))
+  return 'فرمت تصویر در تنظیمات مخزن مجاز نیست؛ JPG، PNG یا WebP را بررسی کنید.'+suffix+context;
  if(detail.includes('fetch') || detail.includes('network') || detail.includes('timeout') || status===502 || status===503)
-  return 'ارتباط با سرویس تصاویر برقرار نشد. اتصال شبکه و مسیر /api/supabase/storage را بررسی کنید.';
- const hint=status>0 ? ' (کد '+status+')' : '';
- return 'آپلود تصویر کامل نشد'+hint+'. بخش Storage و سیاست‌های دسترسی public-assets را بررسی کنید.';
+  return 'ارتباط با سرویس تصاویر برقرار نشد. اتصال شبکه و مسیر /api/supabase/storage را بررسی کنید.'+suffix+context;
+ if(/invalidkey|invalid key|invalid path|invalidpath|duplicate|resourcealreadyexists/.test(detail+' '+errCode))
+  return 'Storage آدرس فایل را نپذیرفت یا فایل از قبل وجود دارد.'+suffix+context;
+ return 'آپلود تصویر انجام نشد'+suffix+context+'. در صورت تکرار، پاسخ Network درخواست /storage/v1/object را بررسی کنید.';
 }
 
 /** Return a portable same-origin public image URL for staging and production. */
