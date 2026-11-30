@@ -7,7 +7,7 @@
 ۱. در GitHub Repository > Settings > Environments > `staging` دو Secret ایجاد کنید:
 
 - `SUPABASE_URL`: آدرس HTTPS پروژه Supabase فعلی BioPlot.
-- `SUPABASE_SERVICE_ROLE_KEY`: کلید server-side service_role (از Supabase Project Settings > API Keys). این کلید محرمانه است؛ آن را در چت، کد مرورگر، مخزن GitHub، یا متغیرهای عمومی قرار ندهید.
+- `SUPABASE_SERVICE_ROLE_KEY`: کلید محرمانه server-side پروژه (کلید قدیمی `service_role` یا کلید جدید `sb_secret_*` از Supabase Project Settings > API Keys). نام Secret در Workflow ثابت است، اما هر دو قالب کلید پشتیبانی می‌شوند. این کلید را در چت، مرورگر، مخزن GitHub یا متغیرهای عمومی قرار ندهید.
 
 ۲. در GitHub یک **fine-grained personal access token** کوتاه‌مدت و محدود به مخزن `Bashir1370/BioPlot` بسازید: Repository permissions > Actions = Read and Write. این توکن صرفاً برای اجرای GitHub Actions استفاده می‌شود؛ نیازی به Contents Write نیست.
 
