@@ -178,8 +178,13 @@ def page(article: dict | None, lang: str, body: str) -> str:
     header, footer, css = chrome(lang)
     header = re.sub(r'href="/services/(?:fa|en)/graphical-abstract/"',
                     f'href="{target(other, article["slug"] if article else None)}"', header)
-    header = header.replace("</ul>", f'<li><a href="{target(lang)}">{t(lang, "مجله آموزشی", "Learning hub")}</a></li></ul>', 1)
-    footer = footer.replace("</nav>", f'<a href="{target(lang)}">{t(lang, "مجله آموزشی", "Learning hub")}</a></nav>', 1)
+    # Service runtime already injects this link into both shared chrome areas.
+    # Guard the fallback rather than appending a second link to blog pages.
+    blog_href = f'href="{target(lang)}"'
+    if blog_href not in header:
+        header = header.replace("</ul>", f'<li><a {blog_href}>{t(lang, "مجله آموزشی", "Learning hub")}</a></li></ul>', 1)
+    if blog_href not in footer:
+        footer = footer.replace("</nav>", f'<a {blog_href}>{t(lang, "مجله آموزشی", "Learning hub")}</a></nav>', 1)
     if article:
         crumbs = (f'<a href="/">{t(lang, "خانه", "Home")}</a><span aria-hidden="true">/</span>'
                   f'<a href="{target(lang)}">{t(lang, "مجله آموزشی", "Learning hub")}</a>'
@@ -237,13 +242,11 @@ def build() -> None:
     articles = validate(json.loads(SOURCE.read_text(encoding="utf-8")))
     for lang in LANGS:
         title = t(lang, "مجله آموزشی بیوپلات", "BioPlot learning hub")
-        lead = t(lang,
-            "راهنماهای کاربردی برای تبدیل ایده‌های پژوهشی به تصاویر علمی روشن و حرفه‌ای؛ از شکل مقاله تا چکیده تصویری و پوستر کنفرانس.",
-            "Practical guides for making research ideas clear through scientific illustrations, graphical abstracts, and conference posters.")
         cards = "".join(card(a, lang) for a in articles)
-        index = (f'<header class="blog-index-heading"><span class="blog-overline">BIOPLOT · '
-                 f'{t(lang,"آموزش","LEARNING")}</span><h1>{title}</h1><p>{lead}</p></header>'
-                 f'<section class="blog-cards" aria-label="{title}">{cards}</section>')
+        # The visible hero/intro was intentionally removed. Preserve the semantic
+        # H1 for accessible navigation and search, without hiding the card content.
+        index = (f'<div class="blog-visually-hidden"><h1>{title}</h1></div>'
+                 f'<section class="blog-cards blog-index-cards" aria-label="{title}">{cards}</section>')
         path = DIST / "blog" / lang / "index.html"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page(None, lang, index), encoding="utf-8")
