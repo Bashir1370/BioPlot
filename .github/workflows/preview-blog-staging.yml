@@ -44,6 +44,9 @@ jobs:
       - name: Run repository tests before overlay
         run: npm test
 
+      - name: Test Staging overlay validation and revision checks
+        run: python3 -m unittest discover -s scripts -p 'test_stage_blog_draft.py'
+
       - name: Apply one saved and validated draft to temporary worktree
         env:
           ARTICLE_SLUG: ${{ inputs.slug }}
