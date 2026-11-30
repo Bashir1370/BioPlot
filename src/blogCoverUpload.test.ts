@@ -38,6 +38,12 @@ describe('Admin blog cover upload',()=>{
   expect(describeBlogCoverUploadError({message:'Bucket not found',statusCode:'404'})).toContain('مخزن public-assets');
   expect(describeBlogCoverUploadError({message:'new row violates row-level security policy',statusCode:'403'})).toContain('public_assets_admin_insert');
   expect(describeBlogCoverUploadError({message:'Payload too large',status:413})).toContain('حجم');
+  // HTTP 400 is not a diagnosis. Show Supabase's actual error class/message.
+  expect(describeBlogCoverUploadError({message:'Bucket not found',statusCode:'400',code:'BucketNotFound'})).toContain('مخزن public-assets');
+  expect(describeBlogCoverUploadError({message:'The mime type image/png is not supported',statusCode:'400',code:'InvalidMimeType'})).toContain('فرمت');
+  expect(describeBlogCoverUploadError({message:'unexpected storage response',statusCode:'400',code:'BadRequest'})).toContain('پاسخ Storage: unexpected storage response');
+  expect(describeBlogCoverUploadError({message:'Bearer eyJabcdefghijABCDEFGHIJabcdefghijABCDEFGHIJabcdefghijABCDEFGHIJ.secret.payload failed',statusCode:'400'})).not.toContain('Bearer eyJ');
+  expect(describeBlogCoverUploadError({message:'User admin@example.com cannot upload',statusCode:'400'})).not.toContain('admin@example.com');
   mocked.error={message:'new row violates row-level security policy',statusCode:'403'};
   await expect(uploadBlogCover(img('image/webp'))).rejects.toThrow('public_assets_admin_insert');
  });
