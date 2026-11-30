@@ -46,7 +46,7 @@ def validate(data: dict) -> list[dict]:
             raise ValueError(f"Unknown service for {slug}")
         image = article.get("image", "")
         local_art = re.fullmatch(r"/images/services/[a-z0-9-]+\.(?:webp|jpg|png)", image)
-        stored_art = re.fullmatch(r"/api/supabase/storage/v1/object/public/bioplot-studio-media/blog/[a-z0-9-]+\.(?:webp|jpg|png)", image)
+        stored_art = re.fullmatch(r"/api/supabase/storage/v1/object/public/(?:public-assets|bioplot-studio-media)/blog/[a-z0-9-]+\.(?:webp|jpg|png)", image)
         if not local_art and not stored_art:
             raise ValueError(f"Invalid image path: {slug}")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", "")):
