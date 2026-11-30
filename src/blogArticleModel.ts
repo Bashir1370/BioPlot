@@ -14,7 +14,7 @@ export function validateBlogDraft(article:BlogArticle) {
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug) || article.slug.length>100 || article.slug.length<3)throw new Error('آدرس مقاله (slug) باید ۳ تا ۱۰۰ حرف لاتین کوچک، عدد یا خط تیره داشته باشد.');
  if(!BLOG_SERVICES.includes(article.service))throw new Error('نوع خدمت معتبر نیست.');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(article.date) || Number.isNaN(Date.parse(article.date)))throw new Error('تاریخ مقاله معتبر نیست.');
- if(!/^\/images\/services\/[a-z0-9-]+\.(?:webp|png|jpg)$/.test(article.image)&&!/^\/api\/supabase\/storage\/v1\/object\/public\/bioplot-studio-media\/blog\/[a-z0-9-]+\.(?:webp|png|jpg)$/i.test(article.image))throw new Error('تصویر باید از کتابخانه خدمات یا مخزن عمومی تصاویر BioPlot باشد.');
+ if(!/^\/images\/services\/[a-z0-9-]+\.(?:webp|png|jpg)$/.test(article.image)&&!/^\/api\/supabase\/storage\/v1\/object\/public\/(?:public-assets|bioplot-studio-media)\/blog\/[a-z0-9-]+\.(?:webp|png|jpg)$/i.test(article.image))throw new Error('تصویر باید از کتابخانه خدمات یا مخزن عمومی تصاویر BioPlot باشد.');
  for(const lang of ['fa','en'] as const){
   const x=article[lang];
   for(const field of ['title','seoTitle','description','category','imageAlt','intro'] as const){if(typeof x[field]!=='string'||x[field].length>({title:180,seoTitle:180,description:320,category:100,imageAlt:300,intro:3000}[field]))throw new Error('طول متن در '+lang+' برای '+field+' مجاز نیست.');}
