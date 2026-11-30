@@ -1,0 +1,160 @@
+import {useEffect,useMemo,useRef,useState,type ChangeEvent} from 'react';
+import {getAdminSessionState,signOutAdmin} from './adminAuth';
+import {supabase} from './supabaseClient';
+import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
+import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
+import './admin-blog.css';
+
+const names:Record<BlogArticle['service'],string>={
+ 'scientific-illustration':'طراحی شکل علمی',
+ 'graphical-abstract':'گرافیکال ابسترکت',
+ 'scientific-poster':'پوستر علمی',
+};
+const translationFields:{key:Exclude<keyof BlogTranslation,'sections'>;label:string;rows?:number;max:number}[]=[
+ {key:'title',label:'عنوان مقاله (H1)',max:180},
+ {key:'seoTitle',label:'عنوان گوگل (SEO Title)',max:180},
+ {key:'description',label:'توضیح متا (SEO Description)',max:320,rows:3},
+ {key:'category',label:'دسته‌بندی',max:100},
+ {key:'imageAlt',label:'متن جایگزین تصویر (Alt)',max:300,rows:2},
+ {key:'intro',label:'مقدمه مقاله',max:3000,rows:5},
+];
+type Access='checking'|'denied'|'admin';
+function downloadDraft(article:BlogArticle){
+ const data=new Blob([JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),articles:[article]},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(data);const anchor=document.createElement('a');
+ anchor.href=url;anchor.download=article.slug+'-blog-draft.json';document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+}
+export function AdminBlogPage(){
+ const [access,setAccess]=useState<Access>('checking'),[email,setEmail]=useState('');
+ const [rows,setRows]=useState<BlogDraftRecord[]>([]);
+ const [article,setArticle]=useState<BlogArticle|null>(null);
+ const [revision,setRevision]=useState<number|null>(null);
+ const [language,setLanguage]=useState<BlogLocale>('fa');
+ const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[uploading,setUploading]=useState(false);
+ const [dirty,setDirty]=useState(false),[preview,setPreview]=useState(false);
+ const [message,setMessage]=useState(''),[error,setError]=useState('');
+ const [storageReady,setStorageReady]=useState(true);
+ const saveLock=useRef(false);
+ const busy=saving||uploading;
+ const entries=useMemo(()=>{
+  const merged=new Map<string,{article:BlogArticle;revision:number|null;kind:'existing'|'draft'}>();
+  for(const item of blogInitialArticles)merged.set(item.slug,{article:item,revision:null,kind:'existing'});
+  for(const row of rows)merged.set(row.slug,{article:row.content,revision:row.revision,kind:'draft'});
+  return Array.from(merged.values());
+ },[rows]);
+ const refresh=async()=>{
+  setLoading(true);setError('');
+  try{setRows(await listBlogDrafts());setStorageReady(true);}
+  catch{setStorageReady(false);setError('دریافت پیش‌نویس‌ها ممکن نیست. برای فعال‌سازی ذخیره ابری، ابتدا Migration مربوط به blog_article_drafts را در Supabase اجرا کنید.');}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{let live=true;
+  void getAdminSessionState().then(s=>{if(!live)return;setEmail(s.user?.email??'');setAccess(s.user&&s.isAdmin?'admin':'denied');if(s.user&&s.isAdmin)void refresh();}).catch(()=>{if(live)setAccess('denied');});
+  return()=>{live=false;};
+ },[]);
+ useEffect(()=>{const before=(event:BeforeUnloadEvent)=>{if(dirty||busy){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',before);return()=>window.removeEventListener('beforeunload',before);},[dirty,busy]);
+ const edit=(next:BlogArticle,version:number|null)=>{
+  if(dirty&&!window.confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;
+  setArticle(copyBlogArticle(next));setRevision(version);setLanguage('fa');setDirty(false);setPreview(false);setMessage('');setError('');
+ };
+ const change=(fn:(previous:BlogArticle)=>BlogArticle)=>{
+  setArticle(current=>current?fn(current):current);setDirty(true);setMessage('');setError('');
+ };
+ const setField=(key:Exclude<keyof BlogTranslation,'sections'>,value:string)=>change(current=>({...current,[language]:{...current[language],[key]:value}}));
+ const sections=(next:BlogSection[])=>change(current=>({...current,[language]:{...current[language],sections:next}}));
+ const updateSection=(index:number,patch:Partial<BlogSection>)=>{
+  if(!article)return;
+  const next=[...article[language].sections];next[index]={...next[index],...patch};sections(next);
+ };
+ const save=async()=>{
+  if(!article||saveLock.current||!storageReady)return;
+  saveLock.current=true;setSaving(true);setError('');setMessage('');
+  try{
+   const saved=await saveBlogDraft(article,revision);
+   setRows(items=>[saved,...items.filter(i=>i.slug!==saved.slug)]);
+   setRevision(saved.revision);setDirty(false);setMessage('پیش‌نویس با موفقیت در Supabase ذخیره شد. نسخه عمومی سایت تغییر نکرده است.');
+  }catch(cause){setError(cause instanceof Error?cause.message:'ذخیره انجام نشد؛ تغییرات در فرم باقی مانده‌اند.');}
+  finally{saveLock.current=false;setSaving(false);}
+ };
+ const erase=async()=>{
+  if(!article||revision===null||busy)return;
+  if(!window.confirm('این پیش‌نویس حذف شود؟ نسخه مقاله منتشرشده (در صورت وجود) همچنان در سایت باقی می‌ماند.'))return;
+  setSaving(true);setError('');
+  try{await deleteBlogDraft(article.slug,revision);setRows(v=>v.filter(x=>x.slug!==article.slug));setArticle(null);setRevision(null);setDirty(false);setMessage('پیش‌نویس حذف شد؛ هیچ صفحه منتشرشده‌ای تغییر نکرد.');}
+  catch(e){setError(e instanceof Error?e.message:'حذف انجام نشد.');}
+  finally{setSaving(false);}
+ };
+ const upload=(event:ChangeEvent<HTMLInputElement>)=>{
+  const file=event.target.files?.[0];event.target.value='';
+  if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('تصویر باید PNG، JPG یا WebP و حداکثر ۵ مگابایت باشد.');return;}
+  setUploading(true);setError('');
+  void(async()=>{
+   try{
+    const filename=crypto.randomUUID()+'.'+(file.type==='image/jpeg'?'jpg':file.type.split('/')[1]);
+    const {error}=await supabase.storage.from('bioplot-studio-media').upload('blog/'+filename,file,{contentType:file.type,upsert:false});
+    if(error)throw error;
+    // The same-origin public proxy works on both Staging and Production.
+    const publicUrl=supabase.storage.from('bioplot-studio-media').getPublicUrl('blog/'+filename).data.publicUrl;
+    const path=new URL(publicUrl).pathname;
+    change(a=>({...a,image:path}));setMessage('تصویر بارگذاری شد. برای حفظ آدرس آن، پیش‌نویس را ذخیره کنید.');
+   }catch{setError('آپلود تصویر انجام نشد. مخزن bioplot-studio-media و دسترسی مدیر را بررسی کنید.');}
+   finally{setUploading(false);}
+  })();
+ };
+ if(access==='checking')return <main className="blog-admin-loading">در حال بررسی دسترسی مدیر…</main>;
+ if(access==='denied')return <main className="blog-admin-loading" dir="rtl"><h1>ورود مدیر لازم است</h1><p>برای مدیریت مقالات ابتدا با حساب مدیر وارد شوید.</p><a href="/admin/library">ورود به پنل مدیر</a></main>;
+ const issues=article?blogPublicationIssues(article):[];
+ return <div className="blog-admin" dir="rtl">
+  <header className="blog-admin-header"><a href="/" className="blog-admin-brand"><b>B</b><span>BioPlot Admin</span></a>
+   <nav><a href="/admin/showcase">مدیریت محتوای سایت</a><a href="/blog/fa/" target="_blank" rel="noreferrer">مجله آموزشی</a><a href="/dashboard">داشبورد</a><span>{email}</span><button type="button" onClick={()=>void signOutAdmin().then(()=>location.href='/admin/library')}>خروج</button></nav>
+  </header>
+  <main className="blog-admin-main">
+   <div className="blog-admin-intro"><div><span>BIOPLOT · EDITORIAL DESK</span><h1>مدیریت مقالات مجله آموزشی</h1><p>ساخت و ویرایش مقاله‌های فارسی و انگلیسی، تنظیمات سئو، تصاویر، پیش‌نمایش و ذخیره امن پیش‌نویس‌ها.</p></div><button type="button" onClick={()=>edit(blankBlogArticle(),null)}>+ مقاله جدید</button></div>
+   <div className="blog-admin-note" role="note"><strong>محیط پیش‌نویس</strong> — ذخیره در این صفحه، سایت عمومی یا گوگل را تغییر نمی‌دهد. برای انتشار مقاله با HTML قابل ایندکس، در مرحله بعد گردش‌کار انتشار و بازسازی سایت را به این پنل متصل می‌کنیم.</div>
+   {message&&<p className="blog-admin-message" role="status">{message}</p>}
+   {error&&<p className="blog-admin-error" role="alert">{error}</p>}
+   <div className="blog-admin-layout">
+    <aside className="blog-admin-list"><div className="blog-admin-list-head"><h2>مقالات</h2><button type="button" disabled={loading} onClick={()=>void refresh()}>بازیابی</button></div>
+     {entries.map(entry=><button type="button" className={'blog-admin-list-item '+(article?.slug===entry.article.slug?'is-active':'')} key={entry.article.slug} onClick={()=>edit(entry.article,entry.revision)}>
+      <strong>{entry.article.fa.title||entry.article.en.title||entry.article.slug}</strong><small>{entry.article.slug}</small><em>{entry.kind==='draft'?'پیش‌نویس ابری':'نسخه منتشرشده / GitHub'}</em>
+     </button>)}
+    </aside>
+    <section className="blog-admin-editor">
+     {!article?<div className="blog-admin-empty"><h2>یک مقاله را انتخاب کنید</h2><p>می‌توانید مقالات فعلی سایت را برای ایجاد نسخه ویرایشی باز کنید یا مقاله جدید بسازید.</p></div>:<>
+      <div className="blog-admin-editor-title"><div><span>{revision===null?'پیش‌نویس ذخیره‌نشده':'پیش‌نویس ذخیره‌شده'}</span><h2>{article.fa.title||article.en.title||'مقاله جدید'}</h2></div><div className="blog-admin-editor-actions"><button type="button" onClick={()=>setPreview(v=>!v)}>{preview?'بازگشت به ویرایش':'پیش‌نمایش'}</button><button type="button" onClick={()=>downloadDraft(article)}>خروجی JSON</button></div></div>
+      {preview?<article className="blog-admin-preview" dir={language==='fa'?'rtl':'ltr'}>
+       <small>{article[language].category}</small><h1>{article[language].title||'عنوان مقاله'}</h1><p className="blog-admin-preview-lead">{article[language].intro}</p>
+       <img src={article.image} alt={article[language].imageAlt||''}/>
+       {article[language].sections.map((s,i)=><section key={i}><h2>{s.heading||'عنوان بخش'}</h2>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}{Boolean(s.bullets?.length)&&<ul>{s.bullets?.map((p,j)=><li key={j}>{p}</li>)}</ul>}</section>)}
+       <p className="blog-admin-preview-seo"><strong>پیش‌نمایش عنوان گوگل:</strong> {article[language].seoTitle}<br/><strong>توضیحات:</strong> {article[language].description}</p>
+      </article>:<div className="blog-admin-fields">
+       <div className="blog-admin-grid">
+        <label>آدرس مقاله (Slug)<input dir="ltr" maxLength={100} placeholder="scientific-figure-design" disabled={revision!==null} value={article.slug} onChange={e=>change(a=>({...a,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'')}))}/><small>پس از اولین ذخیره، آدرس ثابت می‌ماند تا لینک‌ها و سئو خراب نشوند.</small></label>
+        <label>تاریخ انتشار پیشنهادی<input dir="ltr" type="date" value={article.date} onChange={e=>change(a=>({...a,date:e.target.value}))}/></label>
+        <label>خدمت مرتبط<select value={article.service} onChange={e=>change(a=>({...a,service:e.target.value as BlogArticle['service']}))}>{Object.entries(names).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+        <label>تصویر اصلی<input dir="ltr" value={article.image} maxLength={2048} onChange={e=>change(a=>({...a,image:e.target.value}))}/><small>تصاویر کتابخانه یا فایل عمومیِ بارگذاری‌شده در BioPlot</small></label>
+       </div>
+       <div className="blog-admin-image"><img src={article.image} alt="پیش‌نمایش تصویر مقاله"/><label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'آپلود تصویر جدید'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={upload}/></label></div>
+       <div className="blog-admin-languages"><button type="button" aria-pressed={language==='fa'} onClick={()=>setLanguage('fa')}>فارسی</button><button type="button" aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>English</button></div>
+       <div dir={language==='fa'?'rtl':'ltr'} className="blog-admin-copy">
+        <div className="blog-admin-grid">{translationFields.map(field=><label key={field.key}>{field.label}
+         {field.rows?<textarea rows={field.rows} maxLength={field.max} value={article[language][field.key]} onChange={e=>setField(field.key,e.target.value)}/>:<input maxLength={field.max} value={article[language][field.key]} onChange={e=>setField(field.key,e.target.value)}/>}
+        </label>)}</div>
+        <div className="blog-admin-sections-head"><h3>بخش‌های مقاله</h3><button type="button" onClick={()=>sections([...article[language].sections,{heading:'',paragraphs:['']}])}>+ بخش جدید</button></div>
+        {article[language].sections.map((s,i)=><section className="blog-admin-section" key={i}>
+         <div className="blog-admin-section-head"><b>بخش {i+1}</b><div><button type="button" disabled={i===0} onClick={()=>{const next=[...article[language].sections];[next[i-1],next[i]]=[next[i],next[i-1]];sections(next);}}>↑</button><button type="button" disabled={i===article[language].sections.length-1} onClick={()=>{const next=[...article[language].sections];[next[i+1],next[i]]=[next[i],next[i+1]];sections(next);}}>↓</button><button type="button" disabled={article[language].sections.length===1} onClick={()=>sections(article[language].sections.filter((_,j)=>i!==j))}>حذف</button></div></div>
+         <label>تیتر بخش<input maxLength={300} value={s.heading} onChange={e=>updateSection(i,{heading:e.target.value})}/></label>
+         {s.paragraphs.map((p,j)=><label key={j}>پاراگراف {j+1}<textarea rows={4} maxLength={6000} value={p} onChange={e=>updateSection(i,{paragraphs:s.paragraphs.map((v,k)=>k===j?e.target.value:v)})}/></label>)}
+         <div className="blog-admin-section-actions"><button type="button" onClick={()=>updateSection(i,{paragraphs:[...s.paragraphs,'']})}>+ پاراگراف</button>{s.paragraphs.length>1&&<button type="button" onClick={()=>updateSection(i,{paragraphs:s.paragraphs.slice(0,-1)})}>حذف پاراگراف آخر</button>}</div>
+        </section>)}
+       </div>
+      </div>}
+      {issues.length>0&&<p className="blog-admin-check" role="note"><strong>موارد لازم پیش از انتشار:</strong> {issues.slice(0,3).join(' | ')}</p>}
+      <div className="blog-admin-bottom"><button type="button" className="blog-admin-save" disabled={busy||!storageReady} onClick={()=>void save()}>{saving?'در حال ذخیره…':'ذخیره پیش‌نویس'}</button>{revision!==null&&<button type="button" className="blog-admin-delete" disabled={busy} onClick={()=>void erase()}>حذف پیش‌نویس</button>}{dirty&&<span>تغییرات ذخیره‌نشده</span>}</div>
+     </>}
+    </section>
+   </div>
+  </main>
+ </div>;
+}
