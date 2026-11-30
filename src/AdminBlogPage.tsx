@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState,type ChangeEvent} from 'react';
 import {getAdminSessionState,signOutAdmin} from './adminAuth';
-import {supabase} from './supabaseClient';
+import {uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from './blogCoverUpload';
 import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
 import './admin-blog.css';
@@ -87,19 +87,17 @@ export function AdminBlogPage(){
  const upload=(event:ChangeEvent<HTMLInputElement>)=>{
   const file=event.target.files?.[0];event.target.value='';
   if(!file)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('تصویر باید PNG، JPG یا WebP و حداکثر ۵ مگابایت باشد.');return;}
-  setUploading(true);setError('');
-  void(async()=>{
+  const validation=validateBlogCoverFile(file);
+  if(validation){setError(validation);return;}
+  setUploading(true);setError('');setMessage('');
+  void (async()=>{
    try{
-    const filename=crypto.randomUUID()+'.'+(file.type==='image/jpeg'?'jpg':file.type.split('/')[1]);
-    const {error}=await supabase.storage.from('bioplot-studio-media').upload('blog/'+filename,file,{contentType:file.type,upsert:false});
-    if(error)throw error;
-    // The same-origin public proxy works on both Staging and Production.
-    const publicUrl=supabase.storage.from('bioplot-studio-media').getPublicUrl('blog/'+filename).data.publicUrl;
-    const path=new URL(publicUrl).pathname;
-    change(a=>({...a,image:path}));setMessage('تصویر بارگذاری شد. برای حفظ آدرس آن، پیش‌نویس را ذخیره کنید.');
-   }catch{setError('آپلود تصویر انجام نشد. مخزن bioplot-studio-media و دسترسی مدیر را بررسی کنید.');}
-   finally{setUploading(false);}
+    const path=await uploadBlogCover(file);
+    change(a=>({...a,image:path}));
+    setMessage('تصویر جدید بارگذاری شد و پیش‌نمایش آن به‌روز شده است. برای نگهداری این تغییر، پیش‌نویس را ذخیره کنید.');
+   }catch(cause){
+    setError(cause instanceof Error ? cause.message : describeBlogCoverUploadError(cause));
+   }finally{setUploading(false);}
   })();
  };
  if(access==='checking')return <main className="blog-admin-loading">در حال بررسی دسترسی مدیر…</main>;
