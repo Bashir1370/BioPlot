@@ -1,10 +1,10 @@
 const DEFAULT_SUPABASE_URL = 'https://bovvqelbnqocllsxssus.supabase.co';
 const PREFIX = '/api/supabase';
-const ALLOWED_PATH = /^\/(?:auth|rest|storage)\/v1(?:\/|$)/;
+const ALLOWED_PATH = /^\/(?:auth|rest|storage|functions)\/v1(?:\/|$)/;
 
 type Context = {request:Request;env:{SUPABASE_URL?:string;VITE_SUPABASE_URL?:string}};
 
-/** Forward only Supabase's public API paths to the configured project. */
+/** Forward selected Supabase API paths (including authenticated Edge Functions). */
 export async function onRequest({request,env}:Context):Promise<Response>{
   const incoming=new URL(request.url);
   const path=incoming.pathname.slice(PREFIX.length);
