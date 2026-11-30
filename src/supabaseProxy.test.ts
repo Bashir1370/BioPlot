@@ -35,6 +35,24 @@ describe('same-origin Supabase proxy',()=>{
   expect((await onRequest({request:new Request('https://bioplot.pages.dev/api/supabase/evil'),env})).status).toBe(404);
   expect(upstream).toHaveBeenCalledOnce();
  });
+ it('forwards uploaded raw image bytes and MIME type without an empty request body',async()=>{
+  const binary=new Uint8Array([137,80,78,71,13,10,26,10,10,20,30,40]);
+  const upstream=vi.fn(async(request:Request)=>{
+   expect(request.url).toBe('https://project.supabase.co/storage/v1/object/public-assets/blog/cover.png');
+   expect(request.method).toBe('POST');
+   expect(request.headers.get('content-type')).toBe('image/png');
+   expect(request.headers.get('authorization')).toBe('Bearer test-user-token');
+   expect(Array.from(new Uint8Array(await request.arrayBuffer()))).toEqual(Array.from(binary));
+   return new Response('{"Key":"public-assets/blog/cover.png"}',{status:200,headers:{'content-type':'application/json'}});
+  });
+  vi.stubGlobal('fetch',upstream);
+  const response=await onRequest({request:new Request('https://staging.bioplot.ir/api/supabase/storage/v1/object/public-assets/blog/cover.png',{
+   method:'POST',headers:{authorization:'Bearer test-user-token','content-type':'image/png'},
+   body:binary,
+  }),env});
+  expect(response.status).toBe(200);
+  expect(upstream).toHaveBeenCalledOnce();
+ });
  it('returns a real HTTP error when the upstream network fails',async()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>{throw new TypeError('Failed to fetch');}));
   const response=await onRequest({request:new Request('https://bioplot.pages.dev/api/supabase/auth/v1/user'),env});
