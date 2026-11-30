@@ -24,7 +24,8 @@ describe('Dashboard sidebar for signed-in accounts',()=>{
    expect(links[3].getAttribute('aria-label')).toBe('ثبت سفارش جدید');
   }else{
    expect(host.querySelector('a[href="/orders?new=1"]')).toBeNull();
-   expect(links[3].getAttribute('href')).toBe('/admin/showcase');
+   expect(links[3].getAttribute('href')).toBe('/admin/blog');
+   expect(links[4].getAttribute('href')).toBe('/admin/showcase');
    expect(host.textContent).toContain('هنوز سفارشی از کاربران دریافت نشده است.');
    expect(host.textContent).not.toContain('هنوز درخواست طراحی ثبت نکرده‌اید.');
   }
