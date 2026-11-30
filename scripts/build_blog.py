@@ -44,12 +44,15 @@ def validate(data: dict) -> list[dict]:
         seen.add(slug)
         if article.get("service") not in SERVICES:
             raise ValueError(f"Unknown service for {slug}")
-        if not re.fullmatch(r"/images/services/[a-z0-9-]+\.(?:webp|jpg|png)", article.get("image", "")):
+        image = article.get("image", "")
+        local_art = re.fullmatch(r"/images/services/[a-z0-9-]+\.(?:webp|jpg|png)", image)
+        stored_art = re.fullmatch(r"/api/supabase/storage/v1/object/public/bioplot-studio-media/blog/[a-z0-9-]+\.(?:webp|jpg|png)", image)
+        if not local_art and not stored_art:
             raise ValueError(f"Invalid image path: {slug}")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", "")):
             raise ValueError(f"Invalid article date: {slug}")
-        if not (ROOT / "public" / article["image"].lstrip("/")).is_file():
-            raise ValueError(f"Missing article artwork: {article['image']}")
+        if local_art and not (ROOT / "public" / image.lstrip("/")).is_file():
+            raise ValueError(f"Missing article artwork: {image}")
         for lang in LANGS:
             entry = article.get(lang, {})
             for key in ("title", "seoTitle", "description", "category", "imageAlt", "intro"):
