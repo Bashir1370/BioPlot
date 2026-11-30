@@ -60,5 +60,19 @@ class StagingDraftTests(unittest.TestCase):
                 fetch_draft(item["slug"],9,"https://example.supabase.co","server-key-test-only")
 
 
+    def test_new_secret_key_uses_apikey_without_legacy_authorization(self):
+        item=copy.deepcopy(self.manifest["articles"][0])
+        row=[{"slug":item["slug"],"revision":1,"content":item}]
+        seen={}
+        def fake_urlopen(request, timeout):
+            seen["request"]=request
+            return BytesIO(json.dumps(row).encode("utf-8"))
+        with patch("stage_blog_draft.urllib.request.urlopen",side_effect=fake_urlopen):
+            found=fetch_draft(item["slug"],1,"https://example.supabase.co","sb_secret_test_key")
+        self.assertEqual(found["slug"],item["slug"])
+        self.assertEqual(seen["request"].get_header("Apikey"),"sb_secret_test_key")
+        self.assertIsNone(seen["request"].get_header("Authorization"))
+
+
 if __name__ == "__main__":
     unittest.main()

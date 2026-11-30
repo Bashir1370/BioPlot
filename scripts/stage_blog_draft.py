@@ -36,13 +36,12 @@ def fetch_draft(slug: str, revision: int, base_url: str, server_key: str) -> dic
         raise ValueError("The Staging Supabase connection is not configured")
     query = urllib.parse.urlencode({"slug": "eq." + slug, "select": "slug,revision,content"})
     url = base_url.rstrip("/") + "/rest/v1/blog_article_drafts?" + query
-    req = urllib.request.Request(
-        url, headers={
-            "apikey": server_key,
-            "Authorization": "Bearer " + server_key,
-            "Accept": "application/json",
-        }, method="GET",
-    )
+    # New sb_secret_* keys must be sent as apikey only; legacy
+    # service_role JWTs also support Authorization: Bearer <key>.
+    headers = {"apikey": server_key, "Accept": "application/json"}
+    if not server_key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + server_key
+    req = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=25) as response:
             raw = response.read(MAX_RESPONSE + 1)
