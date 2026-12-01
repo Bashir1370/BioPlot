@@ -76,7 +76,7 @@ describe('BioPlot SEO service pages', () => {
 
   it('serves a real, visible Persian Home shell and navigable service links before React loads', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    const fallback = html.match(/<main id="home-static-fallback"[\\s\\S]*?<\\/main>/)?.[0] ?? '';
+    const fallback = html.split('<main id="home-static-fallback"')[1]?.split('</main>')[0] ?? '';
     expect(fallback).toContain('<h1>ما براتون شکل‌های علمی و آکادمیک طراحی می‌کنیم</h1>');
     expect(fallback).toContain('بیوپلات؛ از ایده پژوهشی تا تصویر علمی');
     expect(fallback).toContain('href="/blog/fa/"');
