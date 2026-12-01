@@ -42,10 +42,54 @@
   </script>
   <meta name="description" content="بیوپلات؛ خدمات طراحی شکل علمی مقاله، گرافیکال ابسترکت، پوستر پژوهشی و تصویرسازی مسیرهای سیگنالینگ برای پژوهشگران و دانشجویان." />
   <title>بیوپلات | طراحی و تصویرسازی علمی برای پژوهشگران</title>
+  <!-- Accessible, visible Home shell while the React route loads or JS is unavailable. -->
+  <style>
+    #home-static-fallback{font-family:Tahoma,Arial,sans-serif;line-height:1.9;color:#173642;background:#fff;max-width:1180px;margin:auto;padding:20px;box-sizing:border-box}
+    #home-static-fallback header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    #home-static-fallback nav{display:flex;gap:18px;flex-wrap:wrap}
+    #home-static-fallback a{color:#087b76;text-decoration:underline}
+    #home-static-fallback section{padding:24px 12px;text-align:center}
+    #home-static-fallback .static-hero{padding:clamp(35px,8vw,95px) 20px;background:#f4f9f8;border-radius:16px;margin-top:16px}
+    #home-static-fallback h1{font-size:clamp(27px,4vw,48px);line-height:1.6;margin:0}
+    #home-static-fallback h2{font-size:clamp(21px,2.5vw,32px)}
+    #home-static-fallback .static-cta{display:inline-block;padding:10px 24px;color:#fff;background:#087b76;border-radius:8px;text-decoration:none}
+    #home-static-fallback .static-service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+    #home-static-fallback article{border:1px solid #dcebe9;border-radius:12px;padding:14px}
+    #home-static-fallback footer{text-align:center;padding:20px}
+  </style>
   <script defer src="/bioplot-analytics.js"></script>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <main id="home-static-fallback" lang="fa" dir="rtl">
+      <header><a href="/" aria-label="خانه BioPlot">BioPlot</a><nav aria-label="ناوبری اصلی"><a href="/blog/fa/">مجله آموزشی</a><a href="/design">سفارش طراحی</a></nav></header>
+      <section class="static-hero">
+        <h1>ما براتون شکل‌های علمی و آکادمیک طراحی می‌کنیم</h1>
+        <p>سریع، دقیق و باکیفیت</p>
+        <a class="static-cta" href="/design">سفارش طراحی</a>
+      </section>
+      <section>
+        <h2>بیوپلات؛ از ایده پژوهشی تا تصویر علمی</h2>
+        <p>در بیوپلات، ایده‌ها و یافته‌های پژوهشی را به شکل‌های علمی، چکیده‌های تصویری و پوسترهای پژوهشی تبدیل می‌کنیم؛ با تمرکز بر دقت علمی، خوانایی و طراحی هدفمند.</p>
+      </section>
+      <section aria-labelledby="static-services">
+        <h2 id="static-services">چه نوع طراحی علمی نیاز دارید؟</h2>
+        <p>خدمت موردنظرتان را انتخاب کنید و درخواستتان را برای بررسی تیم طراحی بفرستید.</p>
+        <div class="static-service-grid">
+          <article><h3><a href="/services/fa/scientific-illustration/">طراحی تصویر علمی</a></h3><p>مسیرهای زیستی، شماتیک آزمایش و مکانیسم‌های مولکولی</p></article>
+          <article><h3><a href="/services/fa/graphical-abstract/">طراحی چکیده تصویری</a></h3><p>تبدیل پیام اصلی مقاله به یک Graphical Abstract</p></article>
+          <article><h3><a href="/services/fa/scientific-poster/">طراحی پوستر علمی</a></h3><p>پوستر کنفرانس، کنگره و ارائه دانشگاهی</p></article>
+        </div>
+      </section>
+      <footer><a href="/blog/fa/">راهنماهای مجله آموزشی بیوپلات</a></footer>
+    </main>
+  </div>
+  <script>
+    // The host may serve index.html for SPA routes; never show the Home shell there.
+    if (location.pathname !== '/' && location.pathname !== '/index.html') {
+      document.getElementById('home-static-fallback')?.remove();
+    }
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
