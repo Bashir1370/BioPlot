@@ -27,6 +27,14 @@ describe('BioPlot editorial SEO phase one',()=>{
   }
  });
 
+ it('keeps the revised English figure and graphical abstract metadata concise',()=>{
+  for(const slug of ['scientific-figure-design-guide','graphical-abstract-guide']){
+   const entry=source.articles.find(x=>x.slug===slug)!;
+   expect(entry.en.seoTitle.length).toBeLessThanOrEqual(60);
+   expect(entry.en.description.length).toBeLessThanOrEqual(160);
+  }
+ });
+
  it('generates crawlable HTML, canonicals, hreflang and BlogPosting schema',()=>{
   if(!existsSync('dist/blog/fa/index.html'))return;
   for(const lang of languages){

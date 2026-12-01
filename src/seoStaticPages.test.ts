@@ -74,6 +74,24 @@ describe('BioPlot SEO service pages', () => {
     expect(xml).not.toContain('/orders');
   });
 
+  it('serves a real, visible Persian Home shell and navigable service links before React loads', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const fallback = html.split('<main id="home-static-fallback"')[1]?.split('</main>')[0] ?? '';
+    expect(fallback).toContain('<h1>ما براتون شکل‌های علمی و آکادمیک طراحی می‌کنیم</h1>');
+    expect(fallback).toContain('بیوپلات؛ از ایده پژوهشی تا تصویر علمی');
+    expect(fallback).toContain('href="/blog/fa/"');
+    expect(fallback).toContain('href="/design"');
+    for (const slug of slugs) expect(fallback).toContain('href="/services/fa/' + slug + '/"');
+    expect(fallback).not.toContain('hidden');
+    expect(html).toContain("document.getElementById('home-static-fallback')?.remove()");
+  });
+
+  it('keeps the revised English scientific illustration metadata concise', () => {
+    const fields = SERVICE_DEFAULT_CONTENT[servicePageKey('scientific-illustration', 'en')];
+    expect(fields.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(fields.metaDescription.length).toBeLessThanOrEqual(160);
+  });
+
   it('keeps the homepage canonical and the early SPA private-path noindex guard', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
     expect(html).toContain('<link rel="canonical" href="https://bioplot.ir/"');

@@ -37,8 +37,8 @@ export const SERVICE_DEFAULT_CONTENT: Record<string, ServicePageFields> = {
     "faq2Answer": "شکل علمی معمولاً یک مکانیسم، مسیر یا مرحله مشخص پژوهش را با جزئیات توضیح می‌دهد؛ گرافیکال ابسترکت پیام اصلی کل مقاله را در یک نمای خلاصه ارائه می‌کند."
   },
   "scientific-illustration:en": {
-    "metaTitle": "Scientific Figure & Biomedical Illustration Services | BioPlot",
-    "metaDescription": "Request scientific figure design for research papers: cell signaling, molecular pathways, biological mechanisms and experimental schematics tailored to your brief.",
+    "metaTitle": "Scientific Figure & Biomedical Illustration | BioPlot",
+    "metaDescription": "Request scientific figure design for research papers: cell signaling, molecular pathways, biological mechanisms and experimental schematics.",
     "eyebrow": "BIOPLOT · DESIGN SERVICES",
     "title": "Scientific Illustration Design",
     "lead": "A publication figure needs more than attractive shapes: its labels, pathways and relationships must communicate the science clearly. BioPlot helps you prepare a scientific illustration brief for a research paper, review, thesis or presentation.",
