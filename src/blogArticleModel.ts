@@ -32,3 +32,14 @@ export function blogPublicationIssues(article:BlogArticle):string[]{
  }
  return problems;
 }
+
+/** Public, deployed catalog; no draft endpoint or privileged key is involved. */
+export async function loadPublishedBlogCatalog():Promise<BlogArticle[]>{
+ const response=await fetch('/blog/articles.json',{cache:'no-store',credentials:'same-origin'});
+ if(!response.ok)throw new Error('Public catalog unavailable');
+ const data=await response.json();
+ if(data?.schemaVersion!==1||!Array.isArray(data.articles))throw new Error('Invalid public catalog');
+ const seen=new Set<string>();
+ for(const article of data.articles){validateBlogDraft(article);if(seen.has(article.slug)||blogPublicationIssues(article).length)throw new Error('Invalid published article');seen.add(article.slug);}
+ return data.articles;
+}

@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ChangeEvent} from 'react';
 import {getAdminSessionState,signOutAdmin} from './adminAuth';
 import {uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from './blogCoverUpload';
-import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
+import {blankBlogArticle,blogInitialArticles,loadPublishedBlogCatalog,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
 import {requestBlogStaging,type BlogStagingRequest} from './blogStagingPublisher';
 import {getEditorialStatus,requestBlogProduction,type EditorialStatus} from './blogProductionPublisher';
@@ -29,6 +29,7 @@ function downloadDraft(article:BlogArticle){
 export function AdminBlogPage(){
  const [access,setAccess]=useState<Access>('checking'),[email,setEmail]=useState('');
  const [rows,setRows]=useState<BlogDraftRecord[]>([]);
+ const [published,setPublished]=useState<BlogArticle[]>(blogInitialArticles);
  const [article,setArticle]=useState<BlogArticle|null>(null);
  const [revision,setRevision]=useState<number|null>(null);
  const [language,setLanguage]=useState<BlogLocale>('fa');
@@ -45,12 +46,13 @@ export function AdminBlogPage(){
  const busy=saving||uploading||publishing||checkingStatus;
  const entries=useMemo(()=>{
   const merged=new Map<string,{article:BlogArticle;revision:number|null;kind:'existing'|'draft'}>();
-  for(const item of blogInitialArticles)merged.set(item.slug,{article:item,revision:null,kind:'existing'});
+  for(const item of published)merged.set(item.slug,{article:item,revision:null,kind:'existing'});
   for(const row of rows)merged.set(row.slug,{article:row.content,revision:row.revision,kind:'draft'});
   return Array.from(merged.values());
- },[rows]);
+ },[rows,published]);
  const refresh=async()=>{
   setLoading(true);setError('');
+  void loadPublishedBlogCatalog().then(setPublished).catch(()=>{/* Keep bundled fallback until first full deploy. */});
   try{setRows(await listBlogDrafts());setStorageReady(true);}
   catch{setStorageReady(false);setError('دریافت پیش‌نویس‌ها ممکن نیست. برای فعال‌سازی ذخیره ابری، ابتدا Migration مربوط به blog_article_drafts را در Supabase اجرا کنید.');}
   finally{setLoading(false);}
@@ -105,7 +107,7 @@ export function AdminBlogPage(){
  const checkPublication=async()=>{
   if(!article||revision===null||busy||dirty)return;
   setCheckingStatus(true);setError('');setReviewed(false);
-  try{setEditorialStatus(await getEditorialStatus(article.slug,revision));}
+  try{const status=await getEditorialStatus(article.slug,revision);setEditorialStatus(status);if(status.production?.conclusion==='success')void loadPublishedBlogCatalog().then(setPublished).catch(()=>{});}
   catch(cause){setError(cause instanceof Error?cause.message:'دریافت وضعیت انتشار انجام نشد.');}
   finally{setCheckingStatus(false);}
  };

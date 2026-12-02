@@ -33,20 +33,10 @@ jobs:
       - name: Checkout reviewed website source
         uses: actions/checkout@v4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run repository tests before overlay
-        run: npm test
-
-      - name: Test Staging overlay validation and revision checks
-        run: python3 -m unittest discover -s scripts -p 'test_stage_blog_draft.py'
+      - name: Test editorial validation and preserve committed catalog
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*blog*.py'
+          cp content/blog/articles.json committed-catalog.json
 
       - name: Apply one saved and validated draft to temporary worktree
         env:
@@ -56,30 +46,35 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/stage_blog_draft.py
 
-      - name: Build crawlable bilingual preview with cards and SEO
-        run: npm run build
-
-      - name: Validate preview and prevent Staging indexing
-        env:
-          ARTICLE_SLUG: ${{ inputs.slug }}
-        run: |
-          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
-          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
-          test -s dist/sitemap.xml
-          test -s dist/index.html
-          test -d dist/assets
-          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
-          python3 scripts/noindex_staging_blog.py
-          echo "Validated staging-only HTML for $ARTICLE_SLUG."
-
-      - name: Upload Staging preview using verified FTPS
+      - name: Build crawlable bilingual blog-only preview from installed Staging chrome
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
-        run: python3 .github/scripts/deploy_ftps.py
+        run: |
+          python3 scripts/prepare_blog_only.py --target staging --catalog committed-catalog.json
+          python3 scripts/noindex_staging_blog.py
+
+      - name: Validate narrow preview package
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
+          test -s dist/sitemap.xml
+          test ! -e dist/index.html
+          test ! -d dist/assets
+
+      - name: Upload changed blog files using verified FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+        run: python3 .github/scripts/deploy_ftps.py --scope blog
 
       - name: Preserve exact reviewed preview manifest
         uses: actions/upload-artifact@v4
