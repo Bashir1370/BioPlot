@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import prepare_blog_only as fast
 from prepare_blog_only import without_blog
 from build_blog import ROOT, sitemap_entries
 from deploy_ftps import eligible_path, release_files, changed_paths, load_state, save_state, hash_file, STATE_NAME
@@ -51,6 +52,49 @@ class FastBlogDeployTests(unittest.TestCase):
         self.assertNotIn("<loc>https://bioplot.ir/blog/",result)
         self.assertIn("<image:image>",result)
         self.assertEqual(result.replace("\n",""),source.replace("\n",""))
+        self.assertEqual(without_blog(result),result)
+        self.assertEqual(without_blog(result.replace("</urlset>",sitemap_entries([])+"\n</urlset>")),result)
         with self.assertRaises(Exception):without_blog("<html/>")
+
+    def test_blog_only_generation_uses_target_chrome_and_keeps_staging_catalog(self):
+        import build_blog
+        import noindex_staging_blog
+        from contextlib import ExitStack
+        source=json.loads(build_blog.SOURCE.read_text())
+        committed=json.loads(json.dumps(source))
+        source["articles"][0]["fa"]["title"]="عنوان پیش‌نمایش آزمایشی"
+        fixture='<html><head><link rel="stylesheet" href="/assets/installed-target.css"></head><body><div id="service-header-root"><header class="home-header"><nav><ul><li><a href="/blog/fa/">Blog</a></li></ul></nav></header></div><div id="service-footer-root"><footer class="home-footer"><nav><a href="/blog/fa/">Blog</a></nav></footer></div></body></html>'
+        sitemap=(ROOT/"public/sitemap.xml").read_text()
+        class Fake:
+            def quit(self):pass
+            def voidcmd(self,cmd):pass
+            def size(self,name):return 100
+        for target in ("staging","production"):
+            with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+                root=Path(tmp);dist=root/"dist";manifest=root/"source.json";catalog=root/"catalog.json"
+                manifest.write_text(json.dumps(source));catalog.write_text(json.dumps(committed))
+                for module in (fast,build_blog):
+                    stack.enter_context(patch.object(module,"DIST",dist))
+                    stack.enter_context(patch.object(module,"SOURCE",manifest))
+                stack.enter_context(patch.object(noindex_staging_blog,"BLOG",dist/"blog"))
+                stack.enter_context(patch.object(fast,"connect_ftp",return_value=Fake()))
+                stack.enter_context(patch.object(fast,"require_env",return_value="test"))
+                stack.enter_context(patch.object(fast,"remote_cd"))
+                stack.enter_context(patch.object(fast,"fetch_target",side_effect=lambda ftp,dest,p:sitemap if p=="sitemap.xml" else fixture))
+                argv=["prepare_blog_only.py","--target",target]
+                if target=="staging":argv+=["--catalog",str(catalog)]
+                stack.enter_context(patch.object(sys,"argv",argv))
+                fast.main()
+                slug=source["articles"][0]["slug"]
+                html=(dist/"blog/fa"/slug/"index.html").read_text()
+                self.assertIn("عنوان پیش‌نمایش آزمایشی",html)
+                self.assertIn("/assets/installed-target.css",html)
+                self.assertEqual('content="noindex,nofollow"' in html,target=="staging")
+                self.assertFalse((dist/"services").exists())
+                self.assertFalse((dist/"assets").exists())
+                self.assertFalse((dist/"index.html").exists())
+                self.assertEqual((dist/"robots.txt").exists(),target=="staging")
+                expected=committed if target=="staging" else source
+                self.assertEqual(json.loads((dist/"blog/articles.json").read_text()),expected)
 
 if __name__=="__main__":unittest.main()

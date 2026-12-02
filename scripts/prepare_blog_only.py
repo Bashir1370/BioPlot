@@ -38,7 +38,8 @@ def without_blog(sitemap: str) -> str:
     after = [x.findtext(NS+"loc") for x in actual.findall(NS+"url")]
     if not after or after != [x for x in before if x and not BLOG_URL.fullmatch(x)]:
         raise ValueError("Cannot safely preserve non-blog sitemap entries")
-    return clean
+    # Normalize only trailing whitespace so repeat releases produce identical bytes.
+    return clean[:clean.rindex("</urlset>")].rstrip() + "\n</urlset>\n"
 
 def fetch_target(ftp, target, relative):
     parent, name = relative.rsplit("/", 1) if "/" in relative else ("", relative)
