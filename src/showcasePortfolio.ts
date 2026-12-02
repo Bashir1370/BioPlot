@@ -1,5 +1,7 @@
 import { supabase } from './supabaseClient';
 
+export const showcaseMetadataLimits = { titleFa: 160, titleEn: 160, descriptionFa: 1200, descriptionEn: 1200, altFa: 300, altEn: 300 } as const;
+export type ShowcaseMetadata = Record<keyof typeof showcaseMetadataLimits, string>;
 export type ShowcaseItem = {
   id: string;
   storagePath: string;
@@ -8,7 +10,7 @@ export type ShowcaseItem = {
   active: boolean;
   createdAt: string;
   updatedAt: string;
-};
+} & ShowcaseMetadata;
 
 const BUCKET = 'public-assets';
 const MAX_ITEMS = 6;
@@ -22,6 +24,12 @@ function rowToItem(row: Record<string, any>): ShowcaseItem {
     active: row.active !== false,
     createdAt: String(row.created_at ?? ''),
     updatedAt: String(row.updated_at ?? ''),
+    titleFa: String(row.title_fa ?? ''),
+    titleEn: String(row.title_en ?? ''),
+    descriptionFa: String(row.description_fa ?? ''),
+    descriptionEn: String(row.description_en ?? ''),
+    altFa: String(row.alt_fa ?? ''),
+    altEn: String(row.alt_en ?? ''),
   };
 }
 
@@ -33,7 +41,7 @@ export function showcasePublicUrl(storagePath: string) {
 export async function loadPublishedShowcaseItems(): Promise<ShowcaseItem[]> {
   const { data, error } = await supabase
     .from('portfolio_showcase_items')
-    .select('id,storage_path,source_project_id,sort_order,active,created_at,updated_at')
+    .select('id,storage_path,source_project_id,sort_order,active,created_at,updated_at,title_fa,title_en,description_fa,description_en,alt_fa,alt_en')
     .eq('active', true)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
@@ -44,7 +52,7 @@ export async function loadPublishedShowcaseItems(): Promise<ShowcaseItem[]> {
 export async function loadAdminShowcaseItems(): Promise<ShowcaseItem[]> {
   const { data, error } = await supabase
     .from('portfolio_showcase_items')
-    .select('id,storage_path,source_project_id,sort_order,active,created_at,updated_at')
+    .select('id,storage_path,source_project_id,sort_order,active,created_at,updated_at,title_fa,title_en,description_fa,description_en,alt_fa,alt_en')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
   if (error) throw error;
@@ -104,6 +112,24 @@ export async function replaceShowcaseItem(item: ShowcaseItem, file: File, source
     throw error;
   }
   if (item.storagePath && item.storagePath !== path) await supabase.storage.from(BUCKET).remove([item.storagePath]);
+}
+
+export async function saveShowcaseMetadata(item: ShowcaseItem, metadata: ShowcaseMetadata) {
+  const clean = Object.fromEntries(Object.entries(showcaseMetadataLimits).map(([field, limit]) => {
+    const value = metadata[field as keyof ShowcaseMetadata].trim();
+    if (value.length > limit) throw new Error('متن از حد مجاز طولانی‌تر است.');
+    return [field, value];
+  })) as ShowcaseMetadata;
+  const { data, error } = await supabase.from('portfolio_showcase_items').update({
+    title_fa: clean.titleFa,
+    title_en: clean.titleEn,
+    description_fa: clean.descriptionFa,
+    description_en: clean.descriptionEn,
+    alt_fa: clean.altFa,
+    alt_en: clean.altEn,
+    updated_at: new Date().toISOString(),
+  }).eq('id', item.id).select('id').single();
+  if (error || !data) throw error ?? new Error('ذخیره اطلاعات نمونه‌کار انجام نشد.');
 }
 
 export async function setShowcaseItemActive(item: ShowcaseItem, active: boolean) {

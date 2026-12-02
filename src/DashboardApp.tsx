@@ -2,6 +2,7 @@ import {HomeBanner} from './HomeBanner';
 import {HomeBrandIntro} from './HomeBrandIntro';
 import {HomeOrderServices} from './HomeOrderServices';
 import {HomeFooter} from './HomeFooter';
+import {PortfolioShowcase} from './PortfolioShowcase';
 import { useEffect, useState } from 'react';
 import './precision-studio.css';
 import './home.css';
@@ -31,6 +32,7 @@ export function DashboardApp() {
       <div className="home-content">
         <HomeBrandIntro locale={locale}/>
         <HomeOrderServices locale={locale}/>
+        <PortfolioShowcase locale={locale}/>
 
 
       </div>
