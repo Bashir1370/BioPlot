@@ -7,3 +7,5 @@
 .blog-admin-staging-result>div{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
 .blog-admin-staging-result a{padding:8px 11px;background:white;border-radius:9px;border:1px solid #b9ddd4;color:#077b76;text-decoration:none}
 .blog-admin-staging-result small{color:#48766e}
+
+.blog-admin-publication{border:1px solid #cfe3df;background:#f7fbfa;padding:16px;border-radius:12px;margin:24px 0;line-height:2;font-size:13px}.blog-admin-publication h3{margin:0 0 8px;font-size:17px}.blog-admin-publication a{color:#087f79}.blog-admin-publication label{display:flex;align-items:flex-start;gap:8px;margin:12px 0}.blog-admin-publication label input{margin-top:7px;flex-shrink:0}.blog-admin-publication-links{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}

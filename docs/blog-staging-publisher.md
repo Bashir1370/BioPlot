@@ -47,3 +47,8 @@ https://github.com/Bashir1370/BioPlot/actions/workflows/preview-blog-staging.yml
 - `Draft has changed`: مقاله را ذخیره کنید و دوباره درخواست دهید.
 
 نکته: اطلاعات محرمانه را در پاسخ به پیام خطا برای هیچ‌کس ارسال نکنید؛ تنها متن خطا و وضعیت Workflow کافی است.
+
+
+## انتشار دائمی
+
+پس از نصب مرحله دوم، راهنمای [انتشار دائمی](blog-production-publisher.md) را دنبال کنید. پیش‌نمایش‌های قدیمی فاقد artifact بررسی هستند؛ برای تأیید Production دوباره Staging را اجرا کنید.
