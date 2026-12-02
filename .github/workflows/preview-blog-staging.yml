@@ -1,4 +1,5 @@
 name: BioPlot - Preview Editorial Draft in Staging
+run-name: Editorial preview ${{ inputs.slug }} r${{ inputs.revision }}
 
 on:
   workflow_dispatch:
@@ -79,6 +80,14 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
         run: python3 .github/scripts/deploy_ftps.py
+
+      - name: Preserve exact reviewed preview manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-preview-manifest
+          path: content/blog/articles.json
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Display Staging preview links
         if: success()

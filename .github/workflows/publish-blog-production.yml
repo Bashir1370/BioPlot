@@ -1,0 +1,161 @@
+name: BioPlot - Publish Approved Editorial Revision
+run-name: Editorial production ${{ inputs.slug }} r${{ inputs.revision }} preview ${{ inputs.preview_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Saved article slug
+        required: true
+        type: string
+      revision:
+        description: Exact saved revision
+        required: true
+        type: string
+      preview_run_id:
+        description: Successful Staging preview run ID
+        required: true
+        type: string
+      approved:
+        description: I reviewed the Persian and English previews and approve Production
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bioplot-deploy-production
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && inputs.approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Record reviewed base commit
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Verify the exact successful Staging run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTICLE_SLUG: ${{ inputs.slug }}
+          ARTICLE_REVISION: ${{ inputs.revision }}
+          PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          slug, rev, run = [os.environ[k] for k in ("ARTICLE_SLUG","ARTICLE_REVISION","PREVIEW_RUN_ID")]
+          if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or len(slug)>100 or not re.fullmatch(r"[1-9][0-9]{0,8}", rev) or not re.fullmatch(r"[1-9][0-9]{0,19}", run):
+              raise SystemExit("Invalid publication identifiers")
+          repo=os.environ["GITHUB_REPOSITORY"]
+          data=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{run}"]))
+          if (data.get("path","").split("@")[0]!=".github/workflows/preview-blog-staging.yml" or data.get("head_branch")!="main" or data.get("event")!="workflow_dispatch" or data.get("status")!="completed" or data.get("conclusion")!="success" or data.get("display_title")!=f"Editorial preview {slug} r{rev}"):
+              raise SystemExit("The requested revision has no verified successful Staging preview")
+          subprocess.run(["gh","run","download",run,"--repo",repo,"--name","editorial-preview-manifest","--dir","reviewed-preview"],check=True)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify exact current draft and cover
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+          ARTICLE_REVISION: ${{ inputs.revision }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*blog*.py'
+          python3 scripts/prepare_blog_production.py
+      - name: Build and test approved bilingual content
+        run: |
+          npm run build
+          npm test
+      - name: Verify release package
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
+          test -s dist/sitemap.xml
+          test -s dist/index.html
+          test -d dist/assets
+          ! grep -qi 'noindex,nofollow' "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          ! grep -qi 'noindex,nofollow' "dist/blog/en/$ARTICLE_SLUG/index.html"
+          mkdir -p release
+          cp content/blog/articles.json release/articles.json
+          mv dist release/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-editorial-release
+          path: release/
+          retention-days: 90
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && inputs.approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-editorial-release
+          path: release
+      - name: Persist the validated manifest in main without overwriting concurrent changes
+        env:
+          BASE_SHA: ${{ needs.prepare.outputs.base }}
+          ARTICLE_SLUG: ${{ inputs.slug }}
+          ARTICLE_REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          head=$(git rev-parse origin/main)
+          cp release/articles.json content/blog/articles.json
+          if [ "$head" != "$BASE_SHA" ]; then
+            # A retry after a failed FTPS upload may reuse its exact committed tree.
+            if [ "$(git rev-parse "$head^")" != "$BASE_SHA" ] || [ "$(git diff --name-only "$BASE_SHA" "$head")" != "content/blog/articles.json" ] || ! git show "$head:content/blog/articles.json" | cmp -s - release/articles.json; then
+              echo "Main changed after validation; request publication again." >&2
+              exit 1
+            fi
+          elif ! git diff --quiet -- content/blog/articles.json; then
+            git config user.name "BioPlot Editorial"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -- content/blog/articles.json
+            git commit -m "Publish editorial $ARTICLE_SLUG revision $ARTICLE_REVISION"
+            git push origin HEAD:main
+          fi
+          mv release/dist dist
+      - name: Upload the exact validated Production build
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+        run: python3 .github/scripts/deploy_ftps.py
+      - name: Report successful bilingual deployment
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          echo "https://bioplot.ir/blog/fa/$ARTICLE_SLUG/"
+          echo "https://bioplot.ir/blog/en/$ARTICLE_SLUG/"

@@ -4,7 +4,7 @@ import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArtic
 
 describe('Admin article editor foundation',()=>{
  it('preloads the current published bilingual guides without modifying their source',()=>{
-  expect(blogInitialArticles).toHaveLength(3);
+  expect(blogInitialArticles.length).toBeGreaterThanOrEqual(3);
   for(const article of blogInitialArticles){
    expect(()=>validateBlogDraft(article)).not.toThrow();
    expect(blogPublicationIssues(article)).toEqual([]);

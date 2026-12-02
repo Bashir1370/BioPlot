@@ -57,6 +57,12 @@ jobs:
           test -d dist/assets
           echo "Static frontend build is ready."
 
+      - name: Keep normal Staging builds out of search
+        if: ${{ github.event_name == 'push' || inputs.target == 'staging' }}
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          python3 scripts/noindex_staging_blog.py
+
       - name: Preserve production frontend for rollback
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' }}
         uses: actions/upload-artifact@v4

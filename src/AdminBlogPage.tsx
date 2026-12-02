@@ -4,6 +4,7 @@ import {uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from
 import {blankBlogArticle,blogInitialArticles,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
 import {requestBlogStaging,type BlogStagingRequest} from './blogStagingPublisher';
+import {getEditorialStatus,requestBlogProduction,type EditorialStatus} from './blogProductionPublisher';
 import './admin-blog.css';
 
 const names:Record<BlogArticle['service'],string>={
@@ -36,8 +37,12 @@ export function AdminBlogPage(){
  const [message,setMessage]=useState(''),[error,setError]=useState('');
  const [storageReady,setStorageReady]=useState(true);
  const [stagingRequest,setStagingRequest]=useState<BlogStagingRequest|null>(null);
+ const [editorialStatus,setEditorialStatus]=useState<EditorialStatus|null>(null);
+ const [checkingStatus,setCheckingStatus]=useState(false);
+ const [reviewed,setReviewed]=useState(false);
+ const currentStatus=article&&editorialStatus?.slug===article.slug&&editorialStatus.revision===revision&&!dirty?editorialStatus:null;
  const saveLock=useRef(false);
- const busy=saving||uploading||publishing;
+ const busy=saving||uploading||publishing||checkingStatus;
  const entries=useMemo(()=>{
   const merged=new Map<string,{article:BlogArticle;revision:number|null;kind:'existing'|'draft'}>();
   for(const item of blogInitialArticles)merged.set(item.slug,{article:item,revision:null,kind:'existing'});
@@ -57,10 +62,10 @@ export function AdminBlogPage(){
  useEffect(()=>{const before=(event:BeforeUnloadEvent)=>{if(dirty||busy){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',before);return()=>window.removeEventListener('beforeunload',before);},[dirty,busy]);
  const edit=(next:BlogArticle,version:number|null)=>{
   if(dirty&&!window.confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;
-  setArticle(copyBlogArticle(next));setRevision(version);setLanguage('fa');setDirty(false);setPreview(false);setMessage('');setError('');setStagingRequest(null);
+  setArticle(copyBlogArticle(next));setRevision(version);setLanguage('fa');setDirty(false);setPreview(false);setMessage('');setError('');setStagingRequest(null);setEditorialStatus(null);setReviewed(false);
  };
  const change=(fn:(previous:BlogArticle)=>BlogArticle)=>{
-  setArticle(current=>current?fn(current):current);setDirty(true);setMessage('');setError('');setStagingRequest(null);
+  setArticle(current=>current?fn(current):current);setDirty(true);setMessage('');setError('');setStagingRequest(null);setEditorialStatus(null);setReviewed(false);
  };
  const setField=(key:Exclude<keyof BlogTranslation,'sections'>,value:string)=>change(current=>({...current,[language]:{...current[language],[key]:value}}));
  const sections=(next:BlogSection[])=>change(current=>({...current,[language]:{...current[language],sections:next}}));
@@ -74,7 +79,7 @@ export function AdminBlogPage(){
   try{
    const saved=await saveBlogDraft(article,revision);
    setRows(items=>[saved,...items.filter(i=>i.slug!==saved.slug)]);
-   setRevision(saved.revision);setDirty(false);setStagingRequest(null);setMessage('پیش‌نویس با موفقیت در Supabase ذخیره شد. نسخه عمومی سایت تغییر نکرده است.');
+   setRevision(saved.revision);setDirty(false);setStagingRequest(null);setEditorialStatus(null);setReviewed(false);setMessage('پیش‌نویس با موفقیت در Supabase ذخیره شد. نسخه عمومی سایت تغییر نکرده است.');
   }catch(cause){setError(cause instanceof Error?cause.message:'ذخیره انجام نشد؛ تغییرات در فرم باقی مانده‌اند.');}
   finally{saveLock.current=false;setSaving(false);}
  };
@@ -82,19 +87,38 @@ export function AdminBlogPage(){
   if(!article||revision===null||busy)return;
   if(!window.confirm('این پیش‌نویس حذف شود؟ نسخه مقاله منتشرشده (در صورت وجود) همچنان در سایت باقی می‌ماند.'))return;
   setSaving(true);setError('');
-  try{await deleteBlogDraft(article.slug,revision);setRows(v=>v.filter(x=>x.slug!==article.slug));setArticle(null);setRevision(null);setDirty(false);setStagingRequest(null);setMessage('پیش‌نویس حذف شد؛ هیچ صفحه منتشرشده‌ای تغییر نکرد.');}
+  try{await deleteBlogDraft(article.slug,revision);setRows(v=>v.filter(x=>x.slug!==article.slug));setArticle(null);setRevision(null);setDirty(false);setStagingRequest(null);setEditorialStatus(null);setReviewed(false);setMessage('پیش‌نویس حذف شد؛ هیچ صفحه منتشرشده‌ای تغییر نکرد.');}
   catch(e){setError(e instanceof Error?e.message:'حذف انجام نشد.');}
   finally{setSaving(false);}
  };
  const publishStaging=async()=>{
   if(!article||revision===null||busy||dirty||blogPublicationIssues(article).length>0)return;
   if(!window.confirm('پیش‌نویس ذخیره‌شده نسخه '+revision+' به Staging ارسال شود؟ تا زمان موفقیت GitHub Actions تغییری در سایت ایجاد نمی‌شود.'))return;
-  setPublishing(true);setError('');setMessage('');setStagingRequest(null);
+  setPublishing(true);setError('');setMessage('');setStagingRequest(null);setEditorialStatus(null);setReviewed(false);
   try{
    const queued=await requestBlogStaging(article.slug,revision);
    setStagingRequest(queued);
    setMessage('درخواست انتشار آزمایشی ثبت شد. این پیام به معنای اتمام Deploy نیست؛ پس از سبزشدن GitHub Actions، صفحات Staging را بررسی کنید.');
   }catch(cause){setError(cause instanceof Error?cause.message:'ارسال درخواست انتشار انجام نشد.');}
+  finally{setPublishing(false);}
+ };
+ const checkPublication=async()=>{
+  if(!article||revision===null||busy||dirty)return;
+  setCheckingStatus(true);setError('');setReviewed(false);
+  try{setEditorialStatus(await getEditorialStatus(article.slug,revision));}
+  catch(cause){setError(cause instanceof Error?cause.message:'دریافت وضعیت انتشار انجام نشد.');}
+  finally{setCheckingStatus(false);}
+ };
+ const publishProduction=async()=>{
+  const run=currentStatus?.preview;
+  if(!article||revision===null||dirty||busy||!reviewed||!run||run.status!=='completed'||run.conclusion!=='success'||blogPublicationIssues(article).length)return;
+  if(!window.confirm('نسخه '+revision+' هر دو زبان را بررسی کرده‌اید و انتشار دائمی در سایت اصلی را تأیید می‌کنید؟'))return;
+  setPublishing(true);setError('');setMessage('');setReviewed(false);
+  try{
+   await requestBlogProduction(article.slug,revision,run.id);
+   setEditorialStatus(null);
+   setMessage('درخواست انتشار Production ثبت شد. بعد از اجرای Workflow با دکمه بررسی وضعیت، نتیجه را دریافت کنید؛ این پیام به معنای انتشار موفق نیست.');
+  }catch(cause){setError(cause instanceof Error?cause.message:'ثبت درخواست انتشار انجام نشد.');}
   finally{setPublishing(false);}
  };
  const upload=(event:ChangeEvent<HTMLInputElement>)=>{
@@ -122,7 +146,7 @@ export function AdminBlogPage(){
   </header>
   <main className="blog-admin-main">
    <div className="blog-admin-intro"><div><span>BIOPLOT · EDITORIAL DESK</span><h1>مدیریت مقالات مجله آموزشی</h1><p>ساخت و ویرایش مقاله‌های فارسی و انگلیسی، تنظیمات سئو، تصاویر، پیش‌نمایش و ذخیره امن پیش‌نویس‌ها.</p></div><button type="button" onClick={()=>edit(blankBlogArticle(),null)}>+ مقاله جدید</button></div>
-   <div className="blog-admin-note" role="note"><strong>فرآیند انتشار</strong> — ابتدا پیش‌نویس را ذخیره کنید؛ سپس با «ارسال به Staging» از آن نسخه دقیق، HTML فارسی و انگلیسی تولید می‌شود. پس از موفقیت GitHub Actions، هر دو نسخه را بررسی کنید. انتشار Production همچنان نیازمند تأیید جداگانه است.</div>
+   <div className="blog-admin-note" role="note"><strong>فرآیند انتشار</strong> — ابتدا پیش‌نویس را ذخیره کنید؛ سپس با «ارسال به Staging» از آن نسخه دقیق، HTML فارسی و انگلیسی تولید می‌شود. پس از موفقیت GitHub Actions، هر دو نسخه را بررسی کنید. بعد از بررسی هر دو زبان، وضعیت را دریافت کنید و همان نسخه را برای انتشار دائمی Production تأیید کنید.</div>
    {message&&<p className="blog-admin-message" role="status">{message}</p>}
     {stagingRequest&&<div className="blog-admin-staging-result" role="status"><strong>درخواست نسخه {stagingRequest.revision} ثبت شد؛ وضعیت Deploy را در GitHub بررسی کنید.</strong><div><a href={stagingRequest.workflowUrl} target="_blank" rel="noreferrer">مشاهده GitHub Actions</a><a href={stagingRequest.previewFa} target="_blank" rel="noreferrer">پیش‌نمایش فارسی در Staging</a><a href={stagingRequest.previewEn} target="_blank" rel="noreferrer">English Staging preview</a></div><small>این لینک‌ها فقط پس از موفقیت Workflow به نسخه جدید اشاره می‌کنند؛ درخواست ثبت‌شده به معنای انتشار کامل نیست.</small></div>}
    {error&&<p className="blog-admin-error" role="alert">{error}</p>}
@@ -163,6 +187,21 @@ export function AdminBlogPage(){
         </section>)}
        </div>
       </div>}
+      {revision!==null&&<section className="blog-admin-publication" aria-label="وضعیت انتشار">
+       <h3>انتشار دائمی مقاله</h3>
+       <p>نسخه ذخیره‌شده: {revision} — بعد از انتشار آزمایشی موفق، هر دو زبان را بررسی و تأیید کنید.</p>
+       <button type="button" className="blog-admin-stage" disabled={busy||dirty} onClick={()=>void checkPublication()}>{checkingStatus?'در حال بررسی…':'بررسی وضعیت انتشار'}</button>
+       {currentStatus&&<>
+        <p>Staging: {currentStatus.preview?(currentStatus.preview.status==='completed'?(currentStatus.preview.conclusion==='success'?'موفق':'ناموفق'): 'در حال اجرا یا صف'):'پیش‌نمایش معتبر ثبت نشده است؛ دوباره ارسال به Staging را بزنید.'} {currentStatus.preview&&<a href={currentStatus.preview.url} target="_blank" rel="noreferrer">اجرای GitHub</a>}</p>
+        <p>Production: {currentStatus.production?(currentStatus.production.status==='completed'?(currentStatus.production.conclusion==='success'?'انتشار موفق گزارش شده':'ناموفق؛ ممکن است نسخه مرجع ثبت شده ولی آپلود کامل نشده باشد'):'در صف یا در حال اجرا'):'انتشار این نسخه هنوز گزارش نشده است.'} {currentStatus.production&&<a href={currentStatus.production.url} target="_blank" rel="noreferrer">اجرای GitHub</a>}</p>
+        {currentStatus.preview?.conclusion==='success'&&currentStatus.preview.status==='completed'&&<>
+         <div className="blog-admin-publication-links"><a href={'https://staging.bioplot.ir/blog/fa/'+article.slug+'/'} target="_blank" rel="noreferrer">پیش‌نمایش فارسی</a><a href={'https://staging.bioplot.ir/blog/en/'+article.slug+'/'} target="_blank" rel="noreferrer">English preview</a></div>
+         <label><input type="checkbox" checked={reviewed} disabled={busy||dirty} onChange={event=>setReviewed(event.target.checked)}/> هر دو نسخه Staging همین پیش‌نمایش را بررسی کردم و انتشار در سایت اصلی را تأیید می‌کنم.</label>
+         <button type="button" className="blog-admin-save" disabled={busy||dirty||!reviewed||issues.length>0||Boolean(currentStatus.production&&(currentStatus.production.status!=='completed'||currentStatus.production.conclusion==='success'))} onClick={()=>void publishProduction()}>تأیید و انتشار در Production</button>
+        </>}
+        {currentStatus.production?.conclusion==='success'&&<div className="blog-admin-publication-links"><a href={'https://bioplot.ir/blog/fa/'+article.slug+'/'} target="_blank" rel="noreferrer">مقاله فارسی منتشرشده</a><a href={'https://bioplot.ir/blog/en/'+article.slug+'/'} target="_blank" rel="noreferrer">Published English article</a></div>}
+       </>}
+      </section>}
       {issues.length>0&&<p className="blog-admin-check" role="note"><strong>موارد لازم پیش از انتشار:</strong> {issues.slice(0,3).join(' | ')}</p>}
       <div className="blog-admin-bottom"><button type="button" className="blog-admin-save" disabled={busy||!storageReady} onClick={()=>void save()}>{saving?'در حال ذخیره…':'ذخیره پیش‌نویس'}</button><button type="button" className="blog-admin-stage" disabled={busy||dirty||revision===null||issues.length>0||!storageReady} onClick={()=>void publishStaging()}>{publishing?'در حال ارسال…':'ارسال به Staging'}</button>{revision!==null&&<button type="button" className="blog-admin-delete" disabled={busy} onClick={()=>void erase()}>حذف پیش‌نویس</button>}{dirty&&<span>تغییرات ذخیره‌نشده</span>}</div>
      </>}
