@@ -1,73 +1,12 @@
 {
   "schemaVersion": 1,
-  "editorialNote": "Initial original educational articles. Review against current journal/event instructions before publishing to Production.",
   "articles": [
     {
-      "slug": "scientific-figure-design-guide",
-      "image": "/images/services/scientific-signaling-800.webp",
-      "service": "scientific-illustration",
-      "date": "2026-11-28",
-      "fa": {
-        "title": "راهنمای طراحی شکل علمی برای مقاله پژوهشی",
-        "seoTitle": "آموزش طراحی شکل علمی مقاله؛ از ایده تا فایل نهایی | بیوپلات",
-        "description": "مراحل طراحی یک شکل علمی خوانا برای مقاله: تعیین پیام شکل، ساختار تصویری، برچسب‌گذاری، انتخاب رنگ و آماده‌سازی خروجی مطابق راهنمای ژورنال.",
-        "category": "طراحی شکل علمی",
-        "imageAlt": "نمونه مسیر سیگنالینگ و روابط مولکولی با فلش‌ها و برچسب‌های علمی",
-        "intro": "یک شکل علمی خوب صرفاً زیبا نیست؛ باید پیام پژوهش را دقیق و بدون ابهام منتقل کند. پیش از بازکردن نرم‌افزار طراحی، لازم است مشخص کنیم خواننده قرار است چه رابطه، فرایند یا نتیجه‌ای را از تصویر بفهمد. این راهنما یک چارچوب عملی برای برنامه‌ریزی، طراحی و بازبینی شکل‌های علمی ارائه می‌کند.",
-        "sections": [
-          {
-            "heading": "۱. ابتدا یک پیام واحد برای شکل بنویسید",
-            "paragraphs": [
-              "در یک جمله توضیح دهید شکل قرار است چه چیزی را نشان دهد؛ مثلاً «فعال‌شدن مسیر الف به افزایش بیان پروتئین ب منجر می‌شود». اگر برای توضیح شکل به چند پیام مستقل نیاز دارید، بهتر است شکل را به پنل‌های مشخص تقسیم کنید.",
-              "مخاطب را هم بشناسید: یک تصویر برای مقاله پژوهشی ممکن است به جزئیات روشی نیاز داشته باشد، در حالی که همان موضوع در یک مقاله مروری بهتر است با ارتباطات مفهومی نمایش داده شود."
-            ]
-          },
-          {
-            "heading": "۲. ساختار و سلسله‌مراتب تصویری را تعیین کنید",
-            "paragraphs": [
-              "قبل از پرداختن به رنگ و جزئیات، جایگاه اجزا را با طرح اولیه ساده مشخص کنید. مسیر خواندن را از ورودی یا عامل محرک به پیامد نهایی هدایت کنید. اجزای متعلق به یک کمپارتمان زیستی را کنار هم نگه دارید و غشا، سیتوپلاسم، هسته یا بافت را با مرزبندی روشن نشان دهید."
-            ],
-            "bullets": [
-              "فلش پیوسته برای رابطه فعال‌کننده و نشانه متفاوت برای مهار به‌کار ببرید؛ معنی علائم را در راهنما مشخص کنید.",
-              "برای اجزای هم‌سطح، اندازه و سبک ترسیم یکسان نگه دارید.",
-              "اطلاعات فرعی را از مسیر اصلی جدا کنید تا چشم خواننده سردرگم نشود."
-            ]
-          },
-          {
-            "heading": "۳. برچسب‌ها را کوتاه و دقیق بنویسید",
-            "paragraphs": [
-              "نام ژن، پروتئین، گیرنده و کمپارتمان را با نگارش یکسان بنویسید. اختصارات را مطابق متن مقاله به‌کار ببرید و در صورت نیاز در کپشن تعریف کنید. از کوچک‌کردن بیش‌ازحد نوشته‌ها برای جا دادن جزئیات پرهیز کنید؛ حذف اطلاعات غیرضروری معمولاً بهتر از ریزکردن فونت است."
-            ]
-          },
-          {
-            "heading": "۴. رنگ را به ابزار انتقال معنا تبدیل کنید",
-            "paragraphs": [
-              "پالت محدود و با کنتراست مناسب انتخاب کنید. بهتر است رنگ‌های یکسان معنای یکسان داشته باشند؛ مثلاً گروهی از مسیرهای فعال‌شونده یک خانواده رنگی و روابط مهاری یک نشانه ثابت داشته باشند. خوانایی شکل را در اندازه چاپ، روی صفحه نمایش و در حالت خاکستری نیز بررسی کنید."
-            ]
-          },
-          {
-            "heading": "۵. مشخصات خروجی را از راهنمای ژورنال بگیرید",
-            "paragraphs": [
-              "هیچ رزولوشن، اندازه یا فرمت واحدی برای همه مجلات وجود ندارد. پیش از خروجی‌گرفتن، راهنمای رسمی نشریه را بررسی کنید: عرض نهایی ستون، محدودیت فایل، فرمت موردقبول، سیاست فونت و الزامات تصاویر ترکیبی ممکن است متفاوت باشد.",
-              "در صورت امکان یک نسخه قابل ویرایش با لایه‌ها و یک نسخه مناسب ارسال به ژورنال نگه دارید. از تبدیل بی‌دلیل متن و خطوط وکتوری به تصاویر پیکسلی خودداری کنید."
-            ]
-          },
-          {
-            "heading": "۶. بازبینی علمی را از بازبینی گرافیکی جدا کنید",
-            "paragraphs": [
-              "در مرحله اول، مسیرها، جهت فلش‌ها، نام‌گذاری و سازگاری اجزای تصویر با داده‌های مقاله را بررسی کنید. سپس در مرحله دوم، تراز عناصر، فاصله‌ها، کنتراست و اندازه نوشته‌ها را کنترل کنید. تأیید نهایی ادعاهای علمی باید با نویسندگان مقاله باشد.",
-              "اگر طراحی را برون‌سپاری می‌کنید، یک فهرست کوتاه از اجزای ضروری، منابع مرجع و فایل راهنمای مجله آماده کنید. این کار رفت‌وبرگشت اصلاحات را کاهش می‌دهد."
-            ]
-          }
-        ]
-      },
       "en": {
+        "intro": "An effective scientific figure does more than look polished. It communicates a specific research idea accurately and with little ambiguity. Before opening a drawing tool, decide what relationship, process, or finding a reader should take away. This practical guide walks through planning, design, and review.",
         "title": "How to design a clear scientific figure for a research paper",
-        "seoTitle": "Scientific Figure Design Guide for Researchers | BioPlot",
-        "description": "Learn to plan scientific figures, organize pathways, label elements, use color effectively and prepare artwork for journal submission.",
         "category": "Scientific illustration",
         "imageAlt": "Illustrated molecular signaling pathway with labeled proteins and directional arrows",
-        "intro": "An effective scientific figure does more than look polished. It communicates a specific research idea accurately and with little ambiguity. Before opening a drawing tool, decide what relationship, process, or finding a reader should take away. This practical guide walks through planning, design, and review.",
         "sections": [
           {
             "heading": "1. Write the single main message",
@@ -77,14 +16,14 @@
             ]
           },
           {
-            "heading": "2. Build a visual hierarchy before styling",
-            "paragraphs": [
-              "Sketch the layout using simple boxes, lines, and labels. Guide the eye from input to outcome. Place components within their biological compartments, and distinguish membranes, cytoplasm, nuclei, and tissues using consistent visual boundaries."
-            ],
             "bullets": [
               "Define the meaning of activation and inhibition arrows in a legend.",
               "Keep objects at the same conceptual level visually consistent.",
               "Move secondary details away from the main causal path."
+            ],
+            "heading": "2. Build a visual hierarchy before styling",
+            "paragraphs": [
+              "Sketch the layout using simple boxes, lines, and labels. Guide the eye from input to outcome. Place components within their biological compartments, and distinguish membranes, cytoplasm, nuclei, and tissues using consistent visual boundaries."
             ]
           },
           {
@@ -113,8 +52,68 @@
               "A concise brief with essential components and reference sources helps a designer work efficiently and reduces revision cycles."
             ]
           }
-        ]
-      }
+        ],
+        "seoTitle": "Scientific Figure Design Guide: Plan, Label and Export | BioPlot",
+        "description": "A practical guide to scientific figure design: define the visual message, organize pathways, label elements, use color meaningfully and check journal requirements."
+      },
+      "fa": {
+        "intro": "یک شکل علمی خوب صرفاً زیبا نیست؛ باید پیام پژوهش را دقیق و بدون ابهام منتقل کند. پیش از بازکردن نرم‌افزار طراحی، لازم است مشخص کنیم خواننده قرار است چه رابطه، فرایند یا نتیجه‌ای را از تصویر بفهمد. این راهنما یک چارچوب عملی برای برنامه‌ریزی، طراحی و بازبینی شکل‌های علمی ارائه می‌کند.",
+        "title": "راهنمای طراحی شکل علمی برای مقاله پژوهشی",
+        "category": "طراحی شکل علمی",
+        "imageAlt": "نمونه مسیر سیگنالینگ و روابط مولکولی با فلش‌ها و برچسب‌های علمی",
+        "sections": [
+          {
+            "heading": "۱. ابتدا یک پیام واحد برای شکل بنویسید",
+            "paragraphs": [
+              "در یک جمله توضیح دهید شکل قرار است چه چیزی را نشان دهد؛ مثلاً «فعال‌شدن مسیر الف به افزایش بیان پروتئین ب منجر می‌شود». اگر برای توضیح شکل به چند پیام مستقل نیاز دارید، بهتر است شکل را به پنل‌های مشخص تقسیم کنید.",
+              "مخاطب را هم بشناسید: یک تصویر برای مقاله پژوهشی ممکن است به جزئیات روشی نیاز داشته باشد، در حالی که همان موضوع در یک مقاله مروری بهتر است با ارتباطات مفهومی نمایش داده شود."
+            ]
+          },
+          {
+            "bullets": [
+              "فلش پیوسته برای رابطه فعال‌کننده و نشانه متفاوت برای مهار به‌کار ببرید؛ معنی علائم را در راهنما مشخص کنید.",
+              "برای اجزای هم‌سطح، اندازه و سبک ترسیم یکسان نگه دارید.",
+              "اطلاعات فرعی را از مسیر اصلی جدا کنید تا چشم خواننده سردرگم نشود."
+            ],
+            "heading": "۲. ساختار و سلسله‌مراتب تصویری را تعیین کنید",
+            "paragraphs": [
+              "قبل از پرداختن به رنگ و جزئیات، جایگاه اجزا را با طرح اولیه ساده مشخص کنید. مسیر خواندن را از ورودی یا عامل محرک به پیامد نهایی هدایت کنید. اجزای متعلق به یک کمپارتمان زیستی را کنار هم نگه دارید و غشا، سیتوپلاسم، هسته یا بافت را با مرزبندی روشن نشان دهید."
+            ]
+          },
+          {
+            "heading": "۳. برچسب‌ها را کوتاه و دقیق بنویسید",
+            "paragraphs": [
+              "نام ژن، پروتئین، گیرنده و کمپارتمان را با نگارش یکسان بنویسید. اختصارات را مطابق متن مقاله به‌کار ببرید و در صورت نیاز در کپشن تعریف کنید. از کوچک‌کردن بیش‌ازحد نوشته‌ها برای جا دادن جزئیات پرهیز کنید؛ حذف اطلاعات غیرضروری معمولاً بهتر از ریزکردن فونت است."
+            ]
+          },
+          {
+            "heading": "۴. رنگ را به ابزار انتقال معنا تبدیل کنید",
+            "paragraphs": [
+              "پالت محدود و با کنتراست مناسب انتخاب کنید. بهتر است رنگ‌های یکسان معنای یکسان داشته باشند؛ مثلاً گروهی از مسیرهای فعال‌شونده یک خانواده رنگی و روابط مهاری یک نشانه ثابت داشته باشند. خوانایی شکل را در اندازه چاپ، روی صفحه نمایش و در حالت خاکستری نیز بررسی کنید."
+            ]
+          },
+          {
+            "heading": "۵. مشخصات خروجی را از راهنمای ژورنال بگیرید",
+            "paragraphs": [
+              "هیچ رزولوشن، اندازه یا فرمت واحدی برای همه مجلات وجود ندارد. پیش از خروجی‌گرفتن، راهنمای رسمی نشریه را بررسی کنید: عرض نهایی ستون، محدودیت فایل، فرمت موردقبول، سیاست فونت و الزامات تصاویر ترکیبی ممکن است متفاوت باشد.",
+              "در صورت امکان یک نسخه قابل ویرایش با لایه‌ها و یک نسخه مناسب ارسال به ژورنال نگه دارید. از تبدیل بی‌دلیل متن و خطوط وکتوری به تصاویر پیکسلی خودداری کنید."
+            ]
+          },
+          {
+            "heading": "۶. بازبینی علمی را از بازبینی گرافیکی جدا کنید",
+            "paragraphs": [
+              "در مرحله اول، مسیرها، جهت فلش‌ها، نام‌گذاری و سازگاری اجزای تصویر با داده‌های مقاله را بررسی کنید. سپس در مرحله دوم، تراز عناصر، فاصله‌ها، کنتراست و اندازه نوشته‌ها را کنترل کنید. تأیید نهایی ادعاهای علمی باید با نویسندگان مقاله باشد.",
+              "اگر طراحی را برون‌سپاری می‌کنید، یک فهرست کوتاه از اجزای ضروری، منابع مرجع و فایل راهنمای مجله آماده کنید. این کار رفت‌وبرگشت اصلاحات را کاهش می‌دهد."
+            ]
+          }
+        ],
+        "seoTitle": "آموزش طراحی شکل علمی مقاله؛ از ایده تا فایل نهایی | بیوپلات",
+        "description": "مراحل طراحی یک شکل علمی خوانا برای مقاله: تعیین پیام شکل، ساختار تصویری، برچسب‌گذاری، انتخاب رنگ و آماده‌سازی خروجی مطابق راهنمای ژورنال."
+      },
+      "date": "2026-11-28",
+      "slug": "scientific-figure-design-guide",
+      "image": "/api/supabase/storage/v1/object/public/public-assets/blog/2b0f03e9-48ed-4a06-8bcb-38d498166eb0.jpg",
+      "service": "scientific-illustration"
     },
     {
       "slug": "graphical-abstract-guide",
