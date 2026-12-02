@@ -29,6 +29,8 @@ describe('Public site / postponed editor isolation',()=>{
   expect(gallery).not.toContain('Promise.all(images.slice');
   expect(gallery).not.toContain('decodeImage(');
   expect(gallery).toContain('loading={i<4?');
-  expect(read('src/PortfolioShowcase.tsx')).toContain("rootMargin:'450px 0px'");
+  expect(read('src/PortfolioShowcase.tsx')).toContain('loading="lazy"');
+  expect(read('src/PortfolioShowcase.tsx')).not.toContain('IntersectionObserver');
+  expect(read('src/DashboardApp.tsx')).toContain('<PortfolioShowcase locale={locale}/>');
  });
 });

@@ -16,6 +16,9 @@ import {
   setShowcaseItemActive,
   showcaseLimit,
   showcasePublicUrl,
+  saveShowcaseMetadata,
+  showcaseMetadataLimits,
+  type ShowcaseMetadata,
 } from './showcasePortfolio';
 import { StudioIcon } from './StudioIcon';
 import './admin-showcase.css';
@@ -26,6 +29,38 @@ type Gate = 'loading' | 'denied' | 'admin';
 function projectFile(title: string, svg: string) {
   const safe = title.trim().replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '') || 'bioplot-project';
   return new File([svg], `${safe}.svg`, { type: 'image/svg+xml' });
+}
+
+function ShowcaseMetadataEditor({item, busy, onSave}: {item: ShowcaseItem; busy: boolean; onSave: (metadata: ShowcaseMetadata) => void}) {
+  const [draft, setDraft] = useState<ShowcaseMetadata>(() => ({
+    titleFa: item.titleFa,
+    titleEn: item.titleEn,
+    descriptionFa: item.descriptionFa,
+    descriptionEn: item.descriptionEn,
+    altFa: item.altFa,
+    altEn: item.altEn,
+  }));
+  const fields: {key: keyof ShowcaseMetadata; label: string; lang: 'fa' | 'en'; multiline?: boolean}[] = [
+    {key:'titleFa',label:'عنوان فارسی',lang:'fa'},
+    {key:'descriptionFa',label:'توضیحات فارسی',lang:'fa',multiline:true},
+    {key:'altFa',label:'متن جایگزین تصویر (فارسی)',lang:'fa'},
+    {key:'titleEn',label:'English title',lang:'en'},
+    {key:'descriptionEn',label:'English description',lang:'en',multiline:true},
+    {key:'altEn',label:'English alt text',lang:'en'},
+  ];
+  return <details className="admin-showcase-metadata">
+    <summary>ویرایش عنوان، توضیحات و سئو تصویر</summary>
+    <p>محتوای واقعی تصویر را توصیف کنید. عنوان و توضیح زیر تصویر فعال نمایش داده می‌شوند؛ متن جایگزین روی تصویر نوشته نمی‌شود. پس از جایگزینی تصویر، متن‌ها را بازبینی کنید.</p>
+    <form onSubmit={event => {event.preventDefault();onSave(draft);}}>
+      {fields.map(field => <label key={field.key}>
+        <span>{field.label}</span>
+        {field.multiline
+          ? <textarea lang={field.lang} dir={field.lang === 'fa' ? 'rtl' : 'ltr'} rows={3} disabled={busy} maxLength={showcaseMetadataLimits[field.key]} value={draft[field.key]} onChange={event => setDraft(old => ({...old, [field.key]: event.target.value}))}/>
+          : <input type="text" lang={field.lang} dir={field.lang === 'fa' ? 'rtl' : 'ltr'} disabled={busy} maxLength={showcaseMetadataLimits[field.key]} value={draft[field.key]} onChange={event => setDraft(old => ({...old, [field.key]: event.target.value}))}/>}
+      </label>)}
+      <button type="submit" disabled={busy}>ذخیره اطلاعات نمونه‌کار</button>
+    </form>
+  </details>;
 }
 
 export function AdminShowcasePage() {
@@ -117,7 +152,7 @@ export function AdminShowcasePage() {
         <AdminHomeHero/>
       </details>
       <section className="admin-showcase-title">
-        <div><span>PORTFOLIO SHOWCASE</span><h1>مدیریت تصاویر سفارشی</h1><p>این تصاویر حاصل سفارش کاربر سایت هستند و توسط تیم BioPlot خلق شده‌اند. در سایت فقط خود تصویر نمایش داده می‌شود و هیچ عنوان، نوشته یا شماره‌ای روی آن اضافه نمی‌شود.</p></div>
+        <div><span>PORTFOLIO SHOWCASE</span><h1>مدیریت تصاویر سفارشی</h1><p>این تصاویر حاصل سفارش کاربر سایت هستند و توسط تیم BioPlot خلق شده‌اند. عنوان و توضیحات اختیاری زیر تصویر فعال نمایش داده می‌شوند و هیچ نوشته‌ای روی خود تصویر اضافه نمی‌شود.</p></div>
         <div className="admin-showcase-count"><strong>{items.length}</strong><small>از {showcaseLimit} تصویر</small></div>
       </section>
 
@@ -129,11 +164,12 @@ export function AdminShowcasePage() {
       {message && <div className="admin-showcase-message">{message}</div>}
 
       <section className="admin-showcase-list">
-        <div className="admin-showcase-list-head"><div><strong>ترتیب نمایش در سایت</strong><small>با فلش‌ها ترتیب را تغییر بده؛ تغییرات بلافاصله از Supabase خوانده می‌شوند.</small></div><a href="/#portfolio-showcase-title" target="_blank" rel="noreferrer">مشاهده در سایت <StudioIcon name="arrow" size={15}/></a></div>
+        <div className="admin-showcase-list-head"><div><strong>ترتیب نمایش در سایت</strong><small>با فلش‌ها ترتیب را تغییر بده؛ تغییرات بلافاصله از Supabase خوانده می‌شوند.</small></div><a href="/#portfolio" target="_blank" rel="noreferrer">مشاهده در سایت <StudioIcon name="arrow" size={15}/></a></div>
         {!items.length && <div className="admin-showcase-empty"><StudioIcon name="figure" size={34} weight="duotone"/><strong>هنوز تصویری انتخاب نشده</strong><span>یک تصویر آپلود کن یا یکی از پروژه‌های BioPlot را به بخش تصاویر سفارشی اضافه کن.</span></div>}
         <div className="admin-showcase-grid">{items.map((item, index) => <article className={`admin-showcase-card ${item.active ? '' : 'inactive'}`} key={item.id}>
           <div className="admin-showcase-preview"><img src={showcasePublicUrl(item.storagePath)} alt=""/>{!item.active && <em>مخفی</em>}</div>
           <div className="admin-showcase-card-body"><div><strong>{item.sourceProjectId ? projectNames.get(item.sourceProjectId) || 'پروژه BioPlot' : 'تصویر آپلودی'}</strong><small>{item.sourceProjectId ? 'متصل به Figure Studio' : 'فایل مستقل'}</small></div><div className="admin-showcase-order"><button disabled={busy || index === 0} title="انتقال به قبل" onClick={() => void run(() => moveShowcaseItem(items, item, -1))}>↑</button><button disabled={busy || index === items.length - 1} title="انتقال به بعد" onClick={() => void run(() => moveShowcaseItem(items, item, 1))}>↓</button></div></div>
+          <ShowcaseMetadataEditor key={item.id + ':' + item.updatedAt} item={item} busy={busy} onSave={metadata => void run(() => saveShowcaseMetadata(item, metadata), 'اطلاعات و سئوی نمونه‌کار ذخیره شد.')}/>
           <div className="admin-showcase-card-actions">
             <button className={item.active ? 'active' : ''} disabled={busy} onClick={() => void run(() => setShowcaseItemActive(item, !item.active))}>{item.active ? 'نمایش در سایت' : 'نمایش بده'}</button>
             <label><input type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,.svg" disabled={busy} onChange={event => replaceFile(item, event)}/>جایگزینی تصویر</label>
