@@ -9,3 +9,8 @@ The new workflow verifies the preview run and downloads its immutable manifest, 
 Status is fetched from GitHub by exact slug/revision run names (last 100 runs per workflow); older results may be unavailable, and a successful run reports upload success, not browser verification. Preview may be overwritten by other Staging deployments; review both links after the latest preview, and re-preview if needed. No draft is promoted merely by installing this feature. The service landing image is independent and is not changed. Before Production review the actual bilingual content, especially SEO title/description from older drafts. No automatic rewriting of editorial content.
 
 Normal Staging deploys now explicitly restore robots disallow and blog noindex, preserving the existing preview safeguards.
+
+
+## Fast publication upgrade
+
+Editorial preview and production now use the narrow blog-only generator and the target's installed shared chrome. The approved manifest is still committed before uploading; only article/list pages, the public catalog, sitemap and Staging robots are eligible for transfer. The prior full-build workflow description above describes the superseded release method. See [deployment paths](deployment-paths.md).

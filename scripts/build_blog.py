@@ -263,6 +263,8 @@ def build() -> None:
         raise ValueError("Cannot safely update the existing XML sitemap")
     sitemap = sitemap.replace("</urlset>", sitemap_entries(articles)+"\n</urlset>")
     path.write_text(sitemap, encoding="utf-8")
+    # Public catalog lets the admin read the deployed content without a new JS bundle.
+    (DIST / "blog/articles.json").write_text(json.dumps({"schemaVersion": 1, "articles": articles}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Generated {len(LANGS)*(len(articles)+1)} static blog pages and updated sitemap.xml")
 
 

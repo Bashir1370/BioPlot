@@ -10,6 +10,9 @@ describe('Permanent editorial workflow guards',()=>{
   expect(w).toContain('python3 scripts/prepare_blog_production.py');
   expect(w.indexOf('git push origin HEAD:main')).toBeLessThan(w.indexOf('python3 .github/scripts/deploy_ftps.py'));
   expect(w).not.toContain('git push --force');
+  expect(w).toContain('prepare_blog_only.py --target production');
+  expect(w).toContain('deploy_ftps.py --scope blog');
+  expect(w).not.toContain('npm run build');
   expect(read('.github/workflows/preview-blog-staging.yml')).toContain('name: editorial-preview-manifest');
  });
  it('keeps the privileged token server-side and authenticates administrators',()=>{

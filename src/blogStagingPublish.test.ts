@@ -34,6 +34,9 @@ describe('Editorial Staging publication safety',()=>{
   expect(workflow).toContain('python3 scripts/noindex_staging_blog.py');
   expect(workflow).toContain('test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"');
   expect(workflow).toContain('test -s "dist/blog/en/$ARTICLE_SLUG/index.html"');
+  expect(workflow).toContain('prepare_blog_only.py --target staging');
+  expect(workflow).toContain('deploy_ftps.py --scope blog');
+  expect(workflow).not.toContain('npm run build');
   expect(workflow).not.toContain('git push');
   expect(workflow).not.toContain('contents: write');
  });

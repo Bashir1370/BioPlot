@@ -65,11 +65,6 @@ jobs:
               raise SystemExit("The requested revision has no verified successful Staging preview")
           subprocess.run(["gh","run","download",run,"--repo",repo,"--name","editorial-preview-manifest","--dir","reviewed-preview"],check=True)
           PY
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
       - name: Verify exact current draft and cover
         env:
           ARTICLE_SLUG: ${{ inputs.slug }}
@@ -79,24 +74,10 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p 'test_*blog*.py'
           python3 scripts/prepare_blog_production.py
-      - name: Build and test approved bilingual content
+      - name: Package exact approved manifest
         run: |
-          npm run build
-          npm test
-      - name: Verify release package
-        env:
-          ARTICLE_SLUG: ${{ inputs.slug }}
-        run: |
-          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
-          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
-          test -s dist/sitemap.xml
-          test -s dist/index.html
-          test -d dist/assets
-          ! grep -qi 'noindex,nofollow' "dist/blog/fa/$ARTICLE_SLUG/index.html"
-          ! grep -qi 'noindex,nofollow' "dist/blog/en/$ARTICLE_SLUG/index.html"
           mkdir -p release
           cp content/blog/articles.json release/articles.json
-          mv dist release/dist
       - uses: actions/upload-artifact@v4
         with:
           name: approved-editorial-release
@@ -121,6 +102,36 @@ jobs:
         with:
           name: approved-editorial-release
           path: release
+      - name: Build only editorial HTML using installed Production chrome
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+        run: |
+          cp release/articles.json content/blog/articles.json
+          python3 scripts/prepare_blog_only.py --target production
+
+      - name: Validate and preserve the narrow release
+        env:
+          ARTICLE_SLUG: ${{ inputs.slug }}
+        run: |
+          test -s "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          test -s "dist/blog/en/$ARTICLE_SLUG/index.html"
+          test -s dist/sitemap.xml
+          test ! -e dist/index.html
+          test ! -d dist/assets
+          ! grep -qi 'noindex,nofollow' "dist/blog/fa/$ARTICLE_SLUG/index.html"
+          ! grep -qi 'noindex,nofollow' "dist/blog/en/$ARTICLE_SLUG/index.html"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-editorial-html-${{ github.run_attempt }}
+          path: dist/
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Persist the validated manifest in main without overwriting concurrent changes
         env:
           BASE_SHA: ${{ needs.prepare.outputs.base }}
@@ -144,15 +155,14 @@ jobs:
             git commit -m "Publish editorial $ARTICLE_SLUG revision $ARTICLE_REVISION"
             git push origin HEAD:main
           fi
-          mv release/dist dist
-      - name: Upload the exact validated Production build
+      - name: Upload only changed Production blog files
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
-        run: python3 .github/scripts/deploy_ftps.py
+        run: python3 .github/scripts/deploy_ftps.py --scope blog
       - name: Report successful bilingual deployment
         env:
           ARTICLE_SLUG: ${{ inputs.slug }}
