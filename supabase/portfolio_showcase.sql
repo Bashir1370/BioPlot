@@ -29,20 +29,24 @@ create policy "portfolio_showcase_public_read"
 drop policy if exists "portfolio_showcase_admin_read_all" on public.portfolio_showcase_items;
 create policy "portfolio_showcase_admin_read_all"
   on public.portfolio_showcase_items for select
+  to authenticated
   using (is_bioplot_admin());
 
 drop policy if exists "portfolio_showcase_admin_insert" on public.portfolio_showcase_items;
 create policy "portfolio_showcase_admin_insert"
   on public.portfolio_showcase_items for insert
+  to authenticated
   with check (is_bioplot_admin() and created_by = auth.uid());
 
 drop policy if exists "portfolio_showcase_admin_update" on public.portfolio_showcase_items;
 create policy "portfolio_showcase_admin_update"
   on public.portfolio_showcase_items for update
+  to authenticated
   using (is_bioplot_admin())
   with check (is_bioplot_admin());
 
 drop policy if exists "portfolio_showcase_admin_delete" on public.portfolio_showcase_items;
 create policy "portfolio_showcase_admin_delete"
   on public.portfolio_showcase_items for delete
+  to authenticated
   using (is_bioplot_admin());
