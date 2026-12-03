@@ -330,6 +330,192 @@
           }
         ]
       }
+    },
+    {
+      "en": {
+        "intro": "A useful signaling diagram does more than connect proteins with arrows: it communicates what influences a process, the direction of that influence and the certainty of the relationship. Using hypothetical components A, B and C, this guide explains practical conventions that can be applied directly to scientific figures.",
+        "title": "Principles of Cell Signaling Pathway Illustration in Scientific Publications",
+        "category": "Scientific illustration",
+        "imageAlt": "Educational schematic of cellular signaling pathway organization",
+        "sections": [
+          {
+            "heading": "1. Decide what information the diagram must communicate",
+            "paragraphs": [
+              "Determine whether the figure describes functional influences or molecular process details. If the goal is to show how A affects the activity of B, a simple influence diagram may suffice. If the question concerns conversion of B into another state, show the initial state, process and resulting state.",
+              "The [SBGN specifications](https://sbgn.github.io/specifications) define three complementary visual languages: Activity Flow for influences, Process Description for molecular processes and Entity Relationship for relationships among entities. A clearly defined simplified convention is useful in educational schematics; do not describe a figure as SBGN-compliant unless it follows the relevant language's rules."
+            ]
+          },
+          {
+            "bullets": [
+              "A → B: positive influence, as defined in the figure legend.",
+              "A ⊣ B: negative influence or inhibition.",
+              "A → B → C: stepwise influence; directness depends on evidence."
+            ],
+            "heading": "2. Represent activation, inhibition and direction",
+            "paragraphs": [
+              "In a simplified schematic, A → B can denote a positive influence on B's activity, while A ⊣ B denotes a negative influence. The arrowhead or perpendicular bar belongs at the affected target. These symbols do not by themselves establish a direct molecular interaction or specify a reaction.",
+              "If A influences B and B influences A, show two separate connections with their directions and effects defined. An unexplained double-headed arrow may be mistaken for reversibility or reciprocal regulation. Use the [SBGN Activity Flow](https://sbgn.github.io/specifications) conventions for formal diagrams."
+            ]
+          },
+          {
+            "heading": "3. Show catalysis, state changes and complex formation",
+            "paragraphs": [
+              "Regulating a process differs from being consumed in that process. If A catalyzes the hypothetical conversion of B to B–P, place the two states on either side of a process node and connect A to the process using a catalysis arc. In [SBGN Process Description](https://doi.org/10.1515/jib-2025-0018), an open circle denotes catalysis, an open triangular head denotes stimulation and a perpendicular bar denotes inhibition of a process.",
+              "Define P as the phosphorylated state in the legend and add the modification site if known. For complex formation, showing the input entities A and B and the resulting A:B complex is clearer than an unexplained arrow between A and B."
+            ]
+          },
+          {
+            "heading": "4. Distinguish direct, indirect and proposed relationships",
+            "paragraphs": [
+              "If A influences B through C, showing A → C → B conveys more detail than A → B. If intermediate steps are intentionally omitted, label the summarized connection as indirect or state that intermediates are omitted.",
+              "A dashed line may be defined as a proposed relationship, but this meaning is not universal across notation systems. Define your convention and distinguish the type of influence from the certainty of evidence: inhibition can be established or proposed."
+            ]
+          },
+          {
+            "heading": "5. Show compartments and movement",
+            "paragraphs": [
+              "Define relevant compartments before positioning A, B and C. If A moves from one compartment to another, show the connection between its initial and destination positions. Label transport so it is distinct from an influence on activity.",
+              "Keep compartment boundaries clear. Do not assign an unknown localization merely for aesthetic reasons. Identify schematic artwork as not to scale where appropriate."
+            ]
+          },
+          {
+            "heading": "6. Organize branches and feedback loops",
+            "paragraphs": [
+              "If A regulates B and C independently, use separate connections. If B and C both influence D, keep each input and effect clear. Converging arrows do not inherently establish that both inputs are simultaneously necessary; define any logical relationship explicitly.",
+              "For negative feedback, retain A → B → C as the main path and route C ⊣ A around it. Minimize line crossings and distinguish a genuine junction from two unrelated lines crossing."
+            ]
+          },
+          {
+            "heading": "7. Match the diagram to the evidence",
+            "paragraphs": [
+              "Before drawing each connection, identify the source, target, type of influence, whether directness is established and whether the evidence measures abundance or activity. These answers guide symbol selection.",
+              "Do not claim a direction or mechanism more specific than the evidence supports. Use color for emphasis and grouping, not as the only cue for inhibition, activation or uncertainty. The legend should allow the figure to be interpreted independently."
+            ]
+          },
+          {
+            "bullets": [
+              "All arrow directions and influence types are clear.",
+              "State changes, transport and regulation are distinct.",
+              "Direct, indirect and proposed relationships are distinguished.",
+              "Compartments and branches are legible, with unambiguous crossings.",
+              "Symbols are defined in the figure legend.",
+              "The diagram remains readable at final size and in grayscale."
+            ],
+            "heading": "8. Final signaling diagram checklist",
+            "paragraphs": [
+              "Review the figure at its intended publication size. Retain editable vector artwork and choose output formats and dimensions according to the target journal. The [Nature research figure guide](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/) is an example of publisher guidance."
+            ]
+          }
+        ],
+        "seoTitle": "Signaling Pathway Diagrams and Arrow Symbols | BioPlot",
+        "description": "A practical guide to drawing signaling pathways, activation and inhibition arrows, indirect relationships, phosphorylation, cellular compartments and figure review."
+      },
+      "fa": {
+        "intro": "یک مسیر سیگنالینگ خوب فقط مجموعه‌ای از پروتئین‌ها و فلش‌ها نیست؛ باید نشان دهد چه عاملی بر چه فرایندی اثر می‌گذارد، جهت اثر چیست و این رابطه تا چه اندازه مشخص است. ",
+        "title": "اصول طراحی و تصویرسازی مسیرهای پیام‌رسانی سلولی در مقالات علمی",
+        "category": "تصویرسازی علمی",
+        "imageAlt": "شماتیک آموزشی سازمان‌دهی مسیرهای پیام‌رسانی سلولی",
+        "sections": [
+          {
+            "heading": "۱. پیش از ترسیم، نوع اطلاعات مسیر را مشخص کنید",
+            "paragraphs": [
+              "ابتدا تعیین کنید که تصویر قرار است روابط عملکردی را نمایش دهد یا جزئیات یک فرایند مولکولی را. اگر هدف نشان دادن اثر A بر فعالیت B است، یک نمودار ساده از روابط کافی است. اما اگر سؤال پژوهش درباره تبدیل B به حالت دیگری از خود باشد، باید وضعیت اولیه، فرایند و وضعیت نهایی مشخص شوند.",
+              "[استاندارد SBGN](https://sbgn.github.io/specifications) برای این منظور سه زبان تصویری مکمل معرفی می‌کند: Activity Flow برای تأثیر فعالیت‌ها بر یکدیگر، Process Description برای نمایش فرایندها و Entity Relationship برای نمایش روابط میان موجودیت‌ها. در بیشتر شماتیک‌های آموزشی، انتخاب و تعریف یک قرارداد ساده مفیدتر از ترکیب بی‌قاعده نمادهاست. اگر شکل را منطبق با SBGN معرفی می‌کنید، باید قواعد همان زبان را رعایت کنید."
+            ]
+          },
+          {
+            "bullets": [],
+            "figures": [
+              {
+                "alt": "شماتیک انواع فلش‌های فعال‌سازی و مهار در مسیرهای پیام‌رسانی سلولی",
+                "image": "/api/supabase/storage/v1/object/public/public-assets/blog/09941624-067f-478a-b6b9-6bb3af7a94aa.png",
+                "caption": "شکل ۱. نمایش شماتیک اثر مثبت و مهاری A بر فعالیت B با استفاده از فلش جهت‌دار و اتصال با انتهای T شکل."
+              }
+            ],
+            "heading": "۲. فعال‌سازی، مهار و جهت رابطه را چگونه نشان دهیم؟",
+            "paragraphs": [
+              "در یک شماتیک ساده، A → B می‌تواند نشان دهد که A فعالیت B را افزایش می‌دهد. در مقابل، A ⊣ B نشان‌دهنده اثر مهاری A بر B است. نوک فلش یا انتهای عمود باید در سمت عنصر یا فرایند تحت تأثیر قرار گیرد. این دو نماد درباره جهت اثر اطلاعات می‌دهند، اما به‌تنهایی مستقیم بودن رابطه یا نوع واکنش مولکولی را ثابت نمی‌کنند.",
+              "اگر A بر B اثر می‌گذارد و B نیز بر A اثر دارد، دو اتصال مستقل با جهت و نوع اثر مشخص رسم کنید. یک فلش دوسر بدون توضیح ممکن است به‌اشتباه به‌عنوان فرایند برگشت‌پذیر یا رابطه متقابل تفسیر شود. برای نمودارهای رسمی از قراردادهای [SBGN Activity Flow](https://sbgn.github.io/specifications) استفاده کنید."
+            ]
+          },
+          {
+            "figures": [
+              {
+                "alt": "شماتیک تغییر وضعیت مولکولی و فسفریلاسیون وابسته به ATP در مسیرهای پیام‌رسانی سلولی",
+                "image": "/api/supabase/storage/v1/object/public/public-assets/blog/ed417951-1dba-41f1-ba0a-748fff73c14f.png",
+                "caption": "شکل ۲. نمایش شماتیک تغییر وضعیت مولکول B و فسفریلاسیون وابسته به ATP با مشارکت A به‌عنوان کاتالیزکننده فرضی. نماد P نشان‌دهنده گروه فسفات است."
+              }
+            ],
+            "heading": "۳. کاتالیز، تغییر وضعیت و تشکیل کمپلکس",
+            "paragraphs": [
+              "تنظیم یک فرایند با مصرف شدن در آن تفاوت دارد. برای مثال، در یک طرح فرضی که A تبدیل B به B–P را کاتالیز می‌کند، بهتر است B و B–P در دو سوی گره فرایند قرار گیرند و A با اتصال کاتالیز به خود فرایند متصل شود. در [زبان Process Description](https://doi.org/10.1515/jib-2025-0018)، انتهای دایره توخالی نشان‌دهنده کاتالیز، مثلث توخالی نشان‌دهنده تحریک و انتهای عمود نشان‌دهنده مهار فرایند است.",
+              "علامت P باید به‌عنوان وضعیت فسفریلاسیون در راهنمای تصویر تعریف شود. در صورت مشخص بودن جایگاه تغییر، می‌توان آن را کنار علامت نوشت. برای تشکیل کمپلکس A و B، نمایش دو موجودیت اولیه و محصول A:B از نشان دادن یک فلش مبهم بین A و B دقیق‌تر است."
+            ]
+          },
+          {
+            "figures": [
+              {
+                "alt": "شماتیک مقایسه روابط مستقیم، غیرمستقیم و پیشنهادی در مسیرهای پیام‌رسانی سلولی",
+                "image": "/api/supabase/storage/v1/object/public/public-assets/blog/e3b80b70-9351-4c89-9126-14fb9e6ae3e8.png",
+                "caption": "شکل ۳. نمایش شماتیک رابطه مستقیم A با B، رابطه غیرمستقیم از طریق واسطه C و رابطه پیشنهادی یا نامطمئن که در این شکل با فلش خط‌چین مشخص شده است."
+              }
+            ],
+            "heading": "۴. تفاوت رابطه مستقیم، غیرمستقیم و پیشنهادی",
+            "paragraphs": [
+              "اگر مشخص است A از طریق C بر B اثر می‌گذارد، نمایش A → C → B اطلاعات بیشتری نسبت به اتصال مستقیم A → B دارد. هنگامی که واسطه‌ها عمداً حذف شده‌اند، اتصال خلاصه را با توضیح «غیرمستقیم» یا «واسطه‌ها نمایش داده نشده‌اند» مشخص کنید.",
+              "اگر رابطه‌ای فقط پیشنهادی است، می‌توان از خط‌چین با تعریف روشن در راهنمای شکل استفاده کرد. خط‌چین در همه استانداردها الزاماً به معنای فرضیه نیست؛ قرارداد خود را مشخص کنید. همچنین نوع رابطه و سطح اطمینان را از یکدیگر جدا کنید: یک اثر مهاری ممکن است قطعی یا پیشنهادی باشد."
+            ]
+          },
+          {
+            "heading": "۵. جایگاه سلولی و حرکت اجزا را در تصویر مشخص کنید",
+            "paragraphs": [
+              "ابتدا محفظه‌های مرتبط را تعیین کنید و سپس عناصر A، B و C را در جایگاه خود قرار دهید. اگر A از محفظه اول به محفظه دوم منتقل می‌شود، فلش حرکت باید از A در موقعیت اولیه به A در موقعیت مقصد برسد. چنین فلشی با فلش تنظیم فعالیت متفاوت است و بهتر است با برچسب انتقال مشخص شود.",
+              "مرزها را ساده و خوانا طراحی کنید. اگر موقعیت یک عنصر نامعلوم است، برای زیباتر شدن تصویر آن را در یک محفظه مشخص قرار ندهید. وقتی مقیاس واقعی نمایش داده نمی‌شود، شکل را شماتیک معرفی کنید."
+            ]
+          },
+          {
+            "figures": [
+              {
+                "alt": "شماتیک انشعاب مسیرهای پیام‌رسانی سلولی و بازخورد منفی در یک شبکه سیگنالینگ",
+                "image": "/api/supabase/storage/v1/object/public/public-assets/blog/e9ce173f-cb9d-4405-976d-ac65bd54bc32.png",
+                "caption": "شکل ۴. نمایش شماتیک انشعاب و همگرایی مسیرهای پیام‌رسانی همراه با یک حلقه بازخورد منفی که از C به A بازمی‌گردد."
+              }
+            ],
+            "heading": "۶. شاخه‌ها و حلقه‌های بازخورد را خوانا طراحی کنید",
+            "paragraphs": [
+              "اگر A دو مسیر مستقل B و C را تنظیم می‌کند، برای هر شاخه اتصال جداگانه رسم کنید. اگر B و C هر دو بر D اثر می‌گذارند، اتصال‌ها را طوری وارد D کنید که مقصد و نوع هر اثر روشن باشد. از ادغام خطوط بدون تعریف رابطه منطقی خودداری کنید؛ همگرایی دو فلش به‌تنهایی به معنای لازم بودن هم‌زمان هر دو ورودی نیست.",
+              "برای بازخورد منفی، مسیر اصلی A → B → C را حفظ کنید و اتصال مهاری C ⊣ A را از پیرامون مسیر بازگردانید. خطوط را تا حد امکان بدون تقاطع رسم کنید. اگر تقاطع اجتناب‌ناپذیر است، محل اتصال واقعی را از عبور ساده دو خط متمایز کنید."
+            ]
+          },
+          {
+            "heading": "۷. طراحی را با شواهد هماهنگ کنید",
+            "paragraphs": [
+              "پیش از ترسیم، برای هر اتصال پاسخ دهید: مبدأ چیست؟ مقصد چیست؟ نوع اثر چیست؟ آیا مستقیم بودن رابطه مشخص است؟ آیا شواهد از تغییر مقدار عنصر حمایت می‌کنند یا از تغییر فعالیت آن؟ پاسخ این سؤال‌ها تعیین می‌کند چه نمادی باید استفاده شود.",
+              "برای روابطی که نوع یا جهت اثرشان نامشخص است، ادعای دقیق‌تر از شواهد نسازید. رنگ را فقط برای تفکیک و تأکید استفاده کنید، نه به‌عنوان تنها راه تشخیص مهار، فعال‌سازی یا عدم قطعیت. راهنمای شکل باید امکان تفسیر مستقل تصویر را فراهم کند."
+            ]
+          },
+          {
+            "bullets": [
+              "جهت تمام فلش‌ها و نوع اثر مشخص است.",
+              "تغییر وضعیت، انتقال و تنظیم فعالیت با هم اشتباه نمی‌شوند.",
+              "روابط غیرمستقیم و پیشنهادی از روابط مستقیم تفکیک شده‌اند.",
+              "محفظه‌ها و شاخه‌ها خوانا هستند؛ تقاطع خطوط مبهم نیست.",
+              "تمام نمادها در راهنمای شکل تعریف شده‌اند.",
+              "تصویر در اندازه نهایی و حالت خاکستری قابل خواندن است."
+            ],
+            "heading": "۸. چک‌لیست نهایی طراحی مسیر سیگنالینگ",
+            "paragraphs": [
+              "پیش از خروجی گرفتن، شکل را در ابعاد نهایی مقاله بررسی کنید. برای عناصر برداری، فایل قابل ویرایش را نگه دارید و فرمت و اندازه خروجی را مطابق دستورالعمل مجله مقصد انتخاب کنید؛ [راهنمای آماده‌سازی شکل‌های Nature](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/) نمونه‌ای از دستورالعمل‌های ناشران است."
+            ]
+          }
+        ],
+        "seoTitle": "آموزش طراحی مسیرهای سیگنالینگ و انواع فلش‌ها | بیوپلات",
+        "description": "آموزش کاربردی ترسیم مسیرهای پیام‌رسانی سلولی؛ انتخاب فلش فعال‌سازی، مهار، روابط غیرمستقیم، نمایش فسفریلاسیون، جایگاه سلولی و بازبینی شکل علمی."
+      },
+      "date": "2026-12-02",
+      "slug": "cell-signaling-pathway-illustration",
+      "image": "/api/supabase/storage/v1/object/public/public-assets/blog/c2a831f8-f369-4bac-9331-bea3b68abd7c.jpg",
+      "service": "scientific-illustration"
     }
   ]
 }
