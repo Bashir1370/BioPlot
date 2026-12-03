@@ -5,6 +5,7 @@ import {blankBlogArticle,blogInitialArticles,loadPublishedBlogCatalog,blogPublic
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
 import {requestBlogStaging,type BlogStagingRequest} from './blogStagingPublisher';
 import {getEditorialStatus,requestBlogProduction,type EditorialStatus} from './blogProductionPublisher';
+import {BlogInlineText,safeBlogHref} from './blogInlineText';
 import './admin-blog.css';
 
 const names:Record<BlogArticle['service'],string>={
@@ -21,6 +22,14 @@ const translationFields:{key:Exclude<keyof BlogTranslation,'sections'>;label:str
  {key:'intro',label:'مقدمه مقاله',max:3000,rows:5},
 ];
 type Access='checking'|'denied'|'admin';
+function LinkedParagraph({value,onChange,label,max=6000,rows=4}:{value:string;onChange:(v:string)=>void;label:string;max?:number;rows?:number}){
+ const input=useRef<HTMLTextAreaElement>(null);
+ const [open,setOpen]=useState(false),[link,setLink]=useState(''),[word,setWord]=useState('');
+ const selection=useRef({start:0,end:0});
+ return <div><label>{label}<textarea ref={input} rows={rows} maxLength={max} value={value} onChange={e=>onChange(e.target.value)}/></label>
+ <button type="button" onClick={()=>{const el=input.current;if(!el)return;selection.current={start:el.selectionStart,end:el.selectionEnd};setWord(value.slice(el.selectionStart,el.selectionEnd));setLink('');setOpen(true);}}>+ افزودن لینک</button>
+ {open&&<div className="blog-admin-grid"><label>متن لینک<input value={word} onChange={e=>setWord(e.target.value)}/></label><label>آدرس HTTPS<input dir="ltr" value={link} onChange={e=>setLink(e.target.value)}/></label><div><button type="button" disabled={!word.trim()||/[\[\]\r\n]/.test(word)||!safeBlogHref(link)||value.length-(selection.current.end-selection.current.start)+word.length+link.length+4>max} onClick={()=>{const {start,end}=selection.current;onChange(value.slice(0,start)+'['+word+']('+link+')'+value.slice(end));setOpen(false);}}>درج لینک</button> <button type="button" onClick={()=>setOpen(false)}>انصراف</button></div></div>}</div>;
+}
 function downloadDraft(article:BlogArticle){
  const data=new Blob([JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),articles:[article]},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(data);const anchor=document.createElement('a');
@@ -123,16 +132,24 @@ export function AdminBlogPage(){
   }catch(cause){setError(cause instanceof Error?cause.message:'ثبت درخواست انتشار انجام نشد.');}
   finally{setPublishing(false);}
  };
- const upload=(event:ChangeEvent<HTMLInputElement>)=>{
+ const upload=(event:ChangeEvent<HTMLInputElement>,sectionIndex?:number)=>{
   const file=event.target.files?.[0];event.target.value='';
   if(!file)return;
   const validation=validateBlogCoverFile(file);
   if(validation){setError(validation);return;}
+  const locale=language,slug=article?.slug;
   setUploading(true);setError('');setMessage('');
   void (async()=>{
    try{
     const path=await uploadBlogCover(file);
-    change(a=>({...a,image:path}));
+    change(a=>{
+     if(a.slug!==slug)return a;
+     if(sectionIndex===undefined)return {...a,image:path};
+     const next=[...a[locale].sections], section=next[sectionIndex];
+     if(!section||(section.figures?.length??0)>=5)return a;
+     next[sectionIndex]={...section,figures:[...(section.figures??[]),{image:path,alt:'',caption:''}]};
+     return {...a,[locale]:{...a[locale],sections:next}};
+    });
     setMessage('تصویر جدید بارگذاری شد و پیش‌نمایش آن به‌روز شده است. برای نگهداری این تغییر، پیش‌نویس را ذخیره کنید.');
    }catch(cause){
     setError(cause instanceof Error ? cause.message : describeBlogCoverUploadError(cause));
@@ -147,14 +164,14 @@ export function AdminBlogPage(){
    <nav><a href="/admin/showcase">مدیریت محتوای سایت</a><a href="/blog/fa/" target="_blank" rel="noreferrer">مجله آموزشی</a><a href="/dashboard">داشبورد</a><span>{email}</span><button type="button" onClick={()=>void signOutAdmin().then(()=>location.href='/admin/library')}>خروج</button></nav>
   </header>
   <main className="blog-admin-main">
-   <div className="blog-admin-intro"><div><span>BIOPLOT · EDITORIAL DESK</span><h1>مدیریت مقالات مجله آموزشی</h1><p>ساخت و ویرایش مقاله‌های فارسی و انگلیسی، تنظیمات سئو، تصاویر، پیش‌نمایش و ذخیره امن پیش‌نویس‌ها.</p></div><button type="button" onClick={()=>edit(blankBlogArticle(),null)}>+ مقاله جدید</button></div>
+   <div className="blog-admin-intro"><div><span>BIOPLOT · EDITORIAL DESK</span><h1>مدیریت مقالات مجله آموزشی</h1><p>ساخت و ویرایش مقاله‌های فارسی و انگلیسی، تنظیمات سئو، تصاویر، پیش‌نمایش و ذخیره امن پیش‌نویس‌ها.</p></div><button type="button" disabled={busy} onClick={()=>edit(blankBlogArticle(),null)}>+ مقاله جدید</button></div>
    <div className="blog-admin-note" role="note"><strong>فرآیند انتشار</strong> — ابتدا پیش‌نویس را ذخیره کنید؛ سپس با «ارسال به Staging» از آن نسخه دقیق، HTML فارسی و انگلیسی تولید می‌شود. پس از موفقیت GitHub Actions، هر دو نسخه را بررسی کنید. بعد از بررسی هر دو زبان، وضعیت را دریافت کنید و همان نسخه را برای انتشار دائمی Production تأیید کنید.</div>
    {message&&<p className="blog-admin-message" role="status">{message}</p>}
     {stagingRequest&&<div className="blog-admin-staging-result" role="status"><strong>درخواست نسخه {stagingRequest.revision} ثبت شد؛ وضعیت Deploy را در GitHub بررسی کنید.</strong><div><a href={stagingRequest.workflowUrl} target="_blank" rel="noreferrer">مشاهده GitHub Actions</a><a href={stagingRequest.previewFa} target="_blank" rel="noreferrer">پیش‌نمایش فارسی در Staging</a><a href={stagingRequest.previewEn} target="_blank" rel="noreferrer">English Staging preview</a></div><small>این لینک‌ها فقط پس از موفقیت Workflow به نسخه جدید اشاره می‌کنند؛ درخواست ثبت‌شده به معنای انتشار کامل نیست.</small></div>}
    {error&&<p className="blog-admin-error" role="alert">{error}</p>}
    <div className="blog-admin-layout">
     <aside className="blog-admin-list"><div className="blog-admin-list-head"><h2>مقالات</h2><button type="button" disabled={loading} onClick={()=>void refresh()}>بازیابی</button></div>
-     {entries.map(entry=><button type="button" className={'blog-admin-list-item '+(article?.slug===entry.article.slug?'is-active':'')} key={entry.article.slug} onClick={()=>edit(entry.article,entry.revision)}>
+     {entries.map(entry=><button type="button" className={'blog-admin-list-item '+(article?.slug===entry.article.slug?'is-active':'')} key={entry.article.slug} disabled={busy} onClick={()=>edit(entry.article,entry.revision)}>
       <strong>{entry.article.fa.title||entry.article.en.title||entry.article.slug}</strong><small>{entry.article.slug}</small><em>{entry.kind==='draft'?'پیش‌نویس ابری':'نسخه منتشرشده / GitHub'}</em>
      </button>)}
     </aside>
@@ -162,9 +179,9 @@ export function AdminBlogPage(){
      {!article?<div className="blog-admin-empty"><h2>یک مقاله را انتخاب کنید</h2><p>می‌توانید مقالات فعلی سایت را برای ایجاد نسخه ویرایشی باز کنید یا مقاله جدید بسازید.</p></div>:<>
       <div className="blog-admin-editor-title"><div><span>{revision===null?'پیش‌نویس ذخیره‌نشده':'پیش‌نویس ذخیره‌شده'}</span><h2>{article.fa.title||article.en.title||'مقاله جدید'}</h2></div><div className="blog-admin-editor-actions"><button type="button" onClick={()=>setPreview(v=>!v)}>{preview?'بازگشت به ویرایش':'پیش‌نمایش'}</button><button type="button" onClick={()=>downloadDraft(article)}>خروجی JSON</button></div></div>
       {preview?<article className="blog-admin-preview" dir={language==='fa'?'rtl':'ltr'}>
-       <small>{article[language].category}</small><h1>{article[language].title||'عنوان مقاله'}</h1><p className="blog-admin-preview-lead">{article[language].intro}</p>
+       <h1>{article[language].title||'عنوان مقاله'}</h1><p className="blog-admin-preview-lead"><BlogInlineText value={article[language].intro}/></p>
        <img src={article.image} alt={article[language].imageAlt||''}/>
-       {article[language].sections.map((s,i)=><section key={i}><h2>{s.heading||'عنوان بخش'}</h2>{s.paragraphs.map((p,j)=><p key={j}>{p}</p>)}{Boolean(s.bullets?.length)&&<ul>{s.bullets?.map((p,j)=><li key={j}>{p}</li>)}</ul>}</section>)}
+       {article[language].sections.map((s,i)=><section key={i}><h2>{s.heading||'عنوان بخش'}</h2>{s.paragraphs.map((p,j)=><p key={j}><BlogInlineText value={p}/></p>)}{Boolean(s.bullets?.length)&&<ul>{s.bullets?.map((p,j)=><li key={j}><BlogInlineText value={p}/></li>)}</ul>}{s.figures?.map((f,j)=><figure key={j}><img src={f.image} alt={f.alt}/><figcaption><BlogInlineText value={f.caption}/></figcaption></figure>)}</section>)}
        <p className="blog-admin-preview-seo"><strong>پیش‌نمایش عنوان گوگل:</strong> {article[language].seoTitle}<br/><strong>توضیحات:</strong> {article[language].description}</p>
       </article>:<div className="blog-admin-fields">
        <div className="blog-admin-grid">
@@ -173,7 +190,7 @@ export function AdminBlogPage(){
         <label>خدمت مرتبط<select value={article.service} onChange={e=>change(a=>({...a,service:e.target.value as BlogArticle['service']}))}>{Object.entries(names).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
         <label>تصویر اصلی<input dir="ltr" value={article.image} maxLength={2048} onChange={e=>change(a=>({...a,image:e.target.value}))}/><small>تصاویر کتابخانه یا فایل عمومیِ بارگذاری‌شده در BioPlot</small></label>
        </div>
-       <div className="blog-admin-image"><img src={article.image} alt="پیش‌نمایش تصویر مقاله"/><label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'آپلود تصویر جدید'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={upload}/></label></div>
+       <div className="blog-admin-image"><img src={article.image} alt="پیش‌نمایش تصویر مقاله"/><label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'آپلود تصویر جدید'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>upload(e)}/></label></div>
        <div className="blog-admin-languages"><button type="button" aria-pressed={language==='fa'} onClick={()=>setLanguage('fa')}>فارسی</button><button type="button" aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>English</button></div>
        <div dir={language==='fa'?'rtl':'ltr'} className="blog-admin-copy">
         <div className="blog-admin-grid">{translationFields.map(field=><label key={field.key}>{field.label}
@@ -181,9 +198,11 @@ export function AdminBlogPage(){
         </label>)}</div>
         <div className="blog-admin-sections-head"><h3>بخش‌های مقاله</h3><button type="button" onClick={()=>sections([...article[language].sections,{heading:'',paragraphs:['']}])}>+ بخش جدید</button></div>
         {article[language].sections.map((s,i)=><section className="blog-admin-section" key={i}>
-         <div className="blog-admin-section-head"><b>بخش {i+1}</b><div><button type="button" disabled={i===0} onClick={()=>{const next=[...article[language].sections];[next[i-1],next[i]]=[next[i],next[i-1]];sections(next);}}>↑</button><button type="button" disabled={i===article[language].sections.length-1} onClick={()=>{const next=[...article[language].sections];[next[i+1],next[i]]=[next[i],next[i+1]];sections(next);}}>↓</button><button type="button" disabled={article[language].sections.length===1} onClick={()=>sections(article[language].sections.filter((_,j)=>i!==j))}>حذف</button></div></div>
+         <div className="blog-admin-section-head"><b>بخش {i+1}</b><div><button type="button" disabled={busy||i===0} onClick={()=>{const next=[...article[language].sections];[next[i-1],next[i]]=[next[i],next[i-1]];sections(next);}}>↑</button><button type="button" disabled={busy||i===article[language].sections.length-1} onClick={()=>{const next=[...article[language].sections];[next[i+1],next[i]]=[next[i],next[i+1]];sections(next);}}>↓</button><button type="button" disabled={busy||article[language].sections.length===1} onClick={()=>sections(article[language].sections.filter((_,j)=>i!==j))}>حذف</button></div></div>
          <label>تیتر بخش<input maxLength={300} value={s.heading} onChange={e=>updateSection(i,{heading:e.target.value})}/></label>
-         {s.paragraphs.map((p,j)=><label key={j}>پاراگراف {j+1}<textarea rows={4} maxLength={6000} value={p} onChange={e=>updateSection(i,{paragraphs:s.paragraphs.map((v,k)=>k===j?e.target.value:v)})}/></label>)}
+         {s.paragraphs.map((p,j)=><LinkedParagraph key={language+'-'+i+'-'+j} label={'پاراگراف '+(j+1)} value={p} onChange={v=>updateSection(i,{paragraphs:s.paragraphs.map((old,k)=>k===j?v:old)})}/>)}
+         {s.figures?.map((f,j)=><div className="blog-admin-image" key={j}><img src={f.image} alt={f.alt}/><div><label>متن جایگزین تصویر<input maxLength={300} value={f.alt} onChange={e=>updateSection(i,{figures:s.figures?.map((old,k)=>k===j?{...old,alt:e.target.value}:old)})}/></label><LinkedParagraph label="توضیح زیر تصویر" max={1000} rows={2} value={f.caption} onChange={v=>updateSection(i,{figures:s.figures?.map((old,k)=>k===j?{...old,caption:v}:old)})}/><button type="button" disabled={busy} onClick={()=>updateSection(i,{figures:s.figures?.filter((_,k)=>k!==j)})}>حذف تصویر از بخش</button></div></div>)}
+         <label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'+ افزودن تصویر به این بخش'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||(s.figures?.length??0)>=5} onChange={e=>upload(e,i)}/></label>
          {(s.bullets??[]).map((bullet,k)=><label key={'bullet-'+k}>نکته {k+1}<input maxLength={1000} value={bullet} onChange={e=>updateSection(i,{bullets:(s.bullets??[]).map((old,j)=>j===k?e.target.value:old)})}/></label>)}
          <div className="blog-admin-section-actions"><button type="button" onClick={()=>updateSection(i,{paragraphs:[...s.paragraphs,'']})}>+ پاراگراف</button>{s.paragraphs.length>1&&<button type="button" onClick={()=>updateSection(i,{paragraphs:s.paragraphs.slice(0,-1)})}>حذف پاراگراف آخر</button>}<button type="button" onClick={()=>updateSection(i,{bullets:[...(s.bullets??[]),'']})}>+ نکته فهرستی</button>{Boolean(s.bullets?.length)&&<button type="button" onClick={()=>updateSection(i,{bullets:s.bullets?.slice(0,-1)})}>حذف نکته آخر</button>}</div>
         </section>)}
