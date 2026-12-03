@@ -14,7 +14,7 @@ import ssl
 import sys
 import xml.etree.ElementTree as ET
 
-from build_blog import ROOT, DIST, SOURCE, validate, build
+from build_blog import ROOT, DIST, SOURCE, validate, build, article_images
 from noindex_staging_blog import main as mark_staging
 sys.path.insert(0, str(ROOT / ".github/scripts"))
 from deploy_ftps import connect_ftp, remote_cd, read_remote, require_env, close_ftp
@@ -68,7 +68,7 @@ def main():
             path.write_text(content, encoding="utf-8")
         sitemap = fetch_target(ftp, target, "sitemap.xml")
         (DIST / "sitemap.xml").write_text(without_blog(sitemap), encoding="utf-8")
-        for image in sorted({a["image"] for a in articles if a["image"].startswith("/images/")}):
+        for image in sorted({image for a in articles for image in article_images(a) if image.startswith("/images/")}):
             parent, name = image.lstrip("/").rsplit("/", 1)
             remote_cd(ftp, target.rstrip("/") + "/" + parent)
             ftp.voidcmd("TYPE I")

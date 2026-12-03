@@ -7,6 +7,7 @@ import sys
 import urllib.request
 from pathlib import Path
 from stage_blog_draft import SOURCE, check_inputs, fetch_draft, overlay_article
+from build_blog import article_images
 
 def reviewed_article(manifest, slug, current):
     matches = [a for a in manifest.get("articles", []) if a.get("slug") == slug]
@@ -14,8 +15,7 @@ def reviewed_article(manifest, slug, current):
         raise ValueError("Current draft differs from the successful Staging preview; save and preview again")
     return matches[0]
 
-def check_public_image(article, base):
-    path = article["image"]
+def check_image_path(path, base):
     if not path.startswith("/api/supabase/"):
         return
     url = base.rstrip("/") + path.removeprefix("/api/supabase")
@@ -25,6 +25,10 @@ def check_public_image(article, base):
         raw = response.read(5 * 1024 * 1024 + 1)
         if not raw or len(raw) > 5 * 1024 * 1024:
             raise ValueError("Published cover is empty or too large")
+
+def check_public_image(article, base):
+    for path in sorted(article_images(article)):
+        check_image_path(path, base)
 
 def main():
     slug = os.environ["ARTICLE_SLUG"]

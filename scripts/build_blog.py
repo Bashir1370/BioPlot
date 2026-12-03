@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from urllib.parse import urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +23,39 @@ SERVICES = {"scientific-illustration", "graphical-abstract", "scientific-poster"
 
 def e(value: object) -> str:
     return html.escape(str(value), quote=True)
+
+
+def inline_text(value: str) -> str:
+    """Escape all plain text; allow only explicit, safe HTTPS links."""
+    result = []
+    cursor = 0
+    for match in re.finditer(r"\[([^\[\]\r\n]+)\]\(([^()\s]+)\)", value):
+        label, href = match.groups()
+        result.append(e(value[cursor:match.start()]))
+        valid = re.fullmatch(r"https://[a-z0-9.-]+(?::[0-9]+)?(?:[/?#][^\s<>\"'\\()]*)?", href, re.I)
+        try:
+            url = urlsplit(href)
+            valid = bool(valid and url.scheme == "https" and url.hostname and not url.username and not url.password)
+            if valid:
+                _ = url.port
+        except ValueError:
+            valid = False
+        result.append(f'<a href="{e(href)}" target="_blank" rel="noopener noreferrer">{e(label)}</a>' if valid else e(match.group(0)))
+        cursor = match.end()
+    return "".join(result) + e(value[cursor:])
+
+
+def validate_image(image: str) -> None:
+    local = re.fullmatch(r"/images/services/[a-z0-9-]+\.(?:webp|jpg|png)", image)
+    stored = re.fullmatch(r"/api/supabase/storage/v1/object/public/(?:public-assets|bioplot-studio-media)/blog/[a-z0-9-]+\.(?:webp|jpg|png)", image)
+    if not local and not stored:
+        raise ValueError("Invalid image path")
+    if local and not (ROOT / "public" / image.lstrip("/")).is_file():
+        raise ValueError("Missing local artwork: " + image)
+
+
+def article_images(article: dict) -> set[str]:
+    return {article["image"]} | {figure["image"] for lang in LANGS for section in article[lang]["sections"] for figure in section.get("figures", [])}
 
 
 def target(lang: str, slug: str | None = None, absolute: bool = False) -> str:
@@ -44,15 +78,9 @@ def validate(data: dict) -> list[dict]:
         seen.add(slug)
         if article.get("service") not in SERVICES:
             raise ValueError(f"Unknown service for {slug}")
-        image = article.get("image", "")
-        local_art = re.fullmatch(r"/images/services/[a-z0-9-]+\.(?:webp|jpg|png)", image)
-        stored_art = re.fullmatch(r"/api/supabase/storage/v1/object/public/(?:public-assets|bioplot-studio-media)/blog/[a-z0-9-]+\.(?:webp|jpg|png)", image)
-        if not local_art and not stored_art:
-            raise ValueError(f"Invalid image path: {slug}")
+        validate_image(article.get("image", ""))
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", "")):
             raise ValueError(f"Invalid article date: {slug}")
-        if local_art and not (ROOT / "public" / image.lstrip("/")).is_file():
-            raise ValueError(f"Missing article artwork: {image}")
         for lang in LANGS:
             entry = article.get(lang, {})
             for key in ("title", "seoTitle", "description", "category", "imageAlt", "intro"):
@@ -63,11 +91,26 @@ def validate(data: dict) -> list[dict]:
             sections = entry.get("sections")
             if not isinstance(sections, list) or len(sections) < 3:
                 raise ValueError(f"Article is too short: {slug}/{lang}")
+            figure_count = 0
             for section in sections:
                 if not section.get("heading") or not isinstance(section.get("paragraphs"), list) or not section["paragraphs"]:
                     raise ValueError(f"Invalid section: {slug}/{lang}")
                 if any(not isinstance(p, str) or not p.strip() for p in section["paragraphs"]):
                     raise ValueError(f"Empty paragraph: {slug}/{lang}")
+                figures = section.get("figures", [])
+                if not isinstance(figures, list) or len(figures) > 5:
+                    raise ValueError("Invalid section figures")
+                figure_count += len(figures)
+                for figure in figures:
+                    if not isinstance(figure, dict):
+                        raise ValueError("Invalid figure")
+                    validate_image(figure.get("image", ""))
+                    for field, limit in (("alt", 300), ("caption", 1000)):
+                        value = figure.get(field)
+                        if not isinstance(value, str) or not value.strip() or len(value) > limit:
+                            raise ValueError("Invalid figure " + field)
+            if figure_count > 20:
+                raise ValueError("Too many figures")
     return data["articles"]
 
 
@@ -104,16 +147,22 @@ def card(article: dict, lang: str) -> str:
     )
 
 
+def section_figure(figure: dict) -> str:
+    return (f'<figure class="blog-article-image"><img src="{e(figure["image"])}" alt="{e(figure["alt"])}" '
+            f'loading="lazy" decoding="async"><figcaption>{inline_text(figure["caption"])}</figcaption></figure>')
+
+
 def article_body(article: dict, lang: str, all_articles: list[dict]) -> str:
     info = article[lang]
     sections = []
     for number, section in enumerate(info["sections"], 1):
-        paragraphs = "".join(f"<p>{e(p)}</p>" for p in section["paragraphs"])
+        paragraphs = "".join(f"<p>{inline_text(p)}</p>" for p in section["paragraphs"])
         bullets = section.get("bullets", [])
-        list_markup = "<ul>" + "".join(f"<li>{e(b)}</li>" for b in bullets) + "</ul>" if bullets else ""
+        list_markup = "<ul>" + "".join(f"<li>{inline_text(b)}</li>" for b in bullets) + "</ul>" if bullets else ""
+        figures = "".join(section_figure(figure) for figure in section.get("figures", []))
         sections.append(
             f'<section aria-labelledby="blog-section-{number}"><h2 id="blog-section-{number}">'
-            f'{e(section["heading"])}</h2>{paragraphs}{list_markup}</section>'
+            f'{e(section["heading"])}</h2>{paragraphs}{list_markup}{figures}</section>'
         )
     labels = {
         "scientific-illustration": ("طراحی شکل علمی مقاله", "Scientific figure design"),
@@ -129,10 +178,7 @@ def article_body(article: dict, lang: str, all_articles: list[dict]) -> str:
     ) if related else ""
     return (
         f'<article class="blog-article"><header class="blog-article-header">'
-        f'<span class="blog-category">{e(info["category"])}</span>'
-        f'<h1>{e(info["title"])}</h1><p class="blog-lead">{e(info["intro"])}</p>'
-        f'<div class="blog-byline">{t(lang, "تیم محتوای بیوپلات", "BioPlot editorial team")} · '
-        f'<time datetime="{article["date"]}">{article["date"]}</time></div></header>'
+        f'<h1>{e(info["title"])}</h1><p class="blog-lead">{inline_text(info["intro"])}</p></header>'
         f'<figure class="blog-article-image">{picture(article, lang, True)}'
         f'<figcaption>{e(info["imageAlt"])}</figcaption></figure>'
         f'<div class="blog-prose">{"".join(sections)}</div>'
@@ -214,6 +260,7 @@ def page(article: dict | None, lang: str, body: str) -> str:
 <link rel="stylesheet" href="/seo-services.css">
 {css}
 <link rel="stylesheet" href="/blog.css">
+<style>.blog-prose a,.blog-lead a{{color:#087f79;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}}.blog-prose figure figcaption{{font-size:13px}}.blog-prose figure{{margin:22px auto}}</style>
 <script type="application/ld+json">{schema(article,lang,title,desc,image)}</script>
 <script defer src="/bioplot-analytics.js"></script>
 </head>
