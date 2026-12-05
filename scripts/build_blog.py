@@ -54,8 +54,16 @@ def validate_image(image: str) -> None:
         raise ValueError("Missing local artwork: " + image)
 
 
+def validate_size(value: dict) -> None:
+    if not isinstance(value, dict) or any(type(value.get(k)) is not int or not 1 <= value[k] <= 1920 for k in ("width", "height")):
+        raise ValueError("Invalid image dimensions")
+
+
 def article_images(article: dict) -> set[str]:
-    return {article["image"]} | {figure["image"] for lang in LANGS for section in article[lang]["sections"] for figure in section.get("figures", [])}
+    images = {article["image"]} | {figure["image"] for lang in LANGS for section in article[lang]["sections"] for figure in section.get("figures", [])}
+    if article.get("thumbnail"):
+        images.add(article["thumbnail"]["image"])
+    return images
 
 
 def target(lang: str, slug: str | None = None, absolute: bool = False) -> str:
@@ -79,6 +87,15 @@ def validate(data: dict) -> list[dict]:
         if article.get("service") not in SERVICES:
             raise ValueError(f"Unknown service for {slug}")
         validate_image(article.get("image", ""))
+        if "imageSize" in article:
+            validate_size(article["imageSize"])
+        if "thumbnail" in article:
+            small = article["thumbnail"]
+            validate_size(small)
+            validate_image(small.get("image", ""))
+            full = article.get("imageSize")
+            if not full or max(small["width"], small["height"]) > 800 or any(small[k] > full[k] for k in ("width","height")):
+                raise ValueError("Invalid thumbnail dimensions")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", "")):
             raise ValueError(f"Invalid article date: {slug}")
         for lang in LANGS:
@@ -105,6 +122,8 @@ def validate(data: dict) -> list[dict]:
                     if not isinstance(figure, dict):
                         raise ValueError("Invalid figure")
                     validate_image(figure.get("image", ""))
+                    if "size" in figure:
+                        validate_size(figure["size"])
                     for field, limit in (("alt", 300), ("caption", 1000)):
                         value = figure.get(field)
                         if not isinstance(value, str) or not value.strip() or len(value) > limit:
@@ -126,18 +145,29 @@ def chrome(lang: str) -> tuple[str, str, str]:
     return h.group(1), f.group(1), "\n".join(css)
 
 
-def picture(article: dict, lang: str, eager: bool = False) -> str:
-    return (
-        f'<img src="{e(article["image"])}" alt="{e(article[lang]["imageAlt"])}" '
-        f'width="800" height="597" loading="{"eager" if eager else "lazy"}" decoding="async">'
-    )
+def dimensions(size: dict | None) -> str:
+    return f'width="{size["width"]}" height="{size["height"]}" ' if size else ""
 
 
-def card(article: dict, lang: str) -> str:
+def picture(article: dict, lang: str, eager: bool = False, listing: bool = False) -> str:
+    full = article["image"]
+    size = article.get("imageSize")
+    small = article.get("thumbnail")
+    source = small["image"] if listing and small else full
+    display_size = small if listing and small else size
+    responsive = ""
+    if not listing and size and small and small["width"] < size["width"]:
+        responsive = f'srcset="{e(small["image"])} {small["width"]}w, {e(full)} {size["width"]}w" sizes="(max-width: 650px) 94vw, 762px" '
+    priority = 'fetchpriority="high" ' if eager and not listing else ""
+    return (f'<img src="{e(source)}" alt="{e(article[lang]["imageAlt"])}" '
+            f'{dimensions(display_size)}{responsive}{priority}loading="{"eager" if eager else "lazy"}" decoding="async">')
+
+
+def card(article: dict, lang: str, eager: bool = False) -> str:
     info, link = article[lang], target(lang, article["slug"])
     return (
         f'<article class="blog-card"><a class="blog-card-image" href="{link}">'
-        f'{picture(article, lang)}</a><div class="blog-card-content">'
+        f'{picture(article, lang, eager=eager, listing=True)}</a><div class="blog-card-content">'
         f'<span class="blog-category">{e(info["category"])}</span>'
         f'<h2><a href="{link}">{e(info["title"])}</a></h2>'
         f'<p>{e(info["description"])}</p><div class="blog-card-bottom">'
@@ -149,7 +179,7 @@ def card(article: dict, lang: str) -> str:
 
 def section_figure(figure: dict) -> str:
     return (f'<figure class="blog-article-image"><img src="{e(figure["image"])}" alt="{e(figure["alt"])}" '
-            f'loading="lazy" decoding="async"><figcaption>{inline_text(figure["caption"])}</figcaption></figure>')
+            f'{dimensions(figure.get("size"))}loading="lazy" decoding="async"><figcaption>{inline_text(figure["caption"])}</figcaption></figure>')
 
 
 def article_body(article: dict, lang: str, all_articles: list[dict]) -> str:
@@ -292,7 +322,7 @@ def build() -> None:
     articles = validate(json.loads(SOURCE.read_text(encoding="utf-8")))
     for lang in LANGS:
         title = t(lang, "مجله آموزشی بیوپلات", "BioPlot learning hub")
-        cards = "".join(card(a, lang) for a in articles)
+        cards = "".join(card(a, lang, eager=index<3) for index,a in enumerate(articles))
         # The visible hero/intro was intentionally removed. Preserve the semantic
         # H1 for accessible navigation and search, without hiding the card content.
         index = (f'<div class="blog-visually-hidden"><h1>{title}</h1></div>'

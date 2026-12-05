@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ChangeEvent} from 'react';
 import {getAdminSessionState,signOutAdmin} from './adminAuth';
-import {uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from './blogCoverUpload';
+import {uploadBlogDisplayImage,optimizeExistingBlogImage,validateBlogCoverFile,describeBlogCoverUploadError,type BlogDisplayUpload} from './blogCoverUpload';
+import {imageReduction} from './publicImageOptimizer';
 import {blankBlogArticle,blogInitialArticles,loadPublishedBlogCatalog,blogPublicationIssues,copyBlogArticle,type BlogArticle,type BlogLocale,type BlogSection,type BlogTranslation} from './blogArticleModel';
 import {deleteBlogDraft,listBlogDrafts,saveBlogDraft,type BlogDraftRecord} from './blogDraftRepository';
 import {requestBlogStaging,type BlogStagingRequest} from './blogStagingPublisher';
@@ -141,19 +142,49 @@ export function AdminBlogPage(){
   setUploading(true);setError('');setMessage('');
   void (async()=>{
    try{
-    const path=await uploadBlogCover(file);
+    const result=await uploadBlogDisplayImage(file,sectionIndex===undefined?'cover':'figure');
     change(a=>{
      if(a.slug!==slug)return a;
-     if(sectionIndex===undefined)return {...a,image:path};
+     if(sectionIndex===undefined)return {...a,image:result.image,imageSize:result.size,thumbnail:result.thumbnail};
      const next=[...a[locale].sections], section=next[sectionIndex];
      if(!section||(section.figures?.length??0)>=5)return a;
-     next[sectionIndex]={...section,figures:[...(section.figures??[]),{image:path,alt:'',caption:''}]};
+     next[sectionIndex]={...section,figures:[...(section.figures??[]),{image:result.image,size:result.size,alt:'',caption:''}]};
      return {...a,[locale]:{...a[locale],sections:next}};
     });
-    setMessage('تصویر جدید بارگذاری شد و پیش‌نمایش آن به‌روز شده است. برای نگهداری این تغییر، پیش‌نویس را ذخیره کنید.');
+    setMessage('تصویر بارگذاری شد: '+imageReduction(result.originalBytes,result.displayBytes)+(result.thumbnail?'؛ نسخه کارت '+Math.round(result.thumbnailBytes/1024).toLocaleString('fa-IR')+' کیلوبایت':'')+'. پیش‌نویس را ذخیره کنید.');
    }catch(cause){
     setError(cause instanceof Error ? cause.message : describeBlogCoverUploadError(cause));
    }finally{setUploading(false);}
+  })();
+ };
+ const optimizeExisting=()=>{
+  if(!article||busy)return;
+  const snapshot=copyBlogArticle(article);
+  const remote=(p:string)=>p.startsWith('/api/supabase/storage/v1/object/public/');
+  const coverNeeded=remote(snapshot.image)&&!snapshot.imageSize;
+  const figures=new Set<string>();
+  for(const lang of ['fa','en'] as const)for(const section of snapshot[lang].sections)
+   for(const f of section.figures??[])if(remote(f.image)&&!f.size)figures.add(f.image);
+  if(!coverNeeded&&!figures.size){setMessage('تصاویر این مقاله قبلاً بهینه شده‌اند یا از کتابخانه سبک سایت هستند.');return;}
+  setUploading(true);setError('');setMessage('در حال دریافت و بهینه‌سازی تصاویر قبلی…');
+  void (async()=>{
+   try{
+    let before=0,after=0,thumb=0;
+    const tally=(r:BlogDisplayUpload)=>{before+=r.originalBytes;after+=r.displayBytes;thumb+=r.thumbnailBytes;return r;};
+    const cover=coverNeeded?tally(await optimizeExistingBlogImage(snapshot.image,'cover')):undefined;
+    const converted=new Map<string,BlogDisplayUpload>();
+    for(const path of figures)converted.set(path,tally(await optimizeExistingBlogImage(path,'figure')));
+    change(current=>{
+     if(current.slug!==snapshot.slug)return current;
+     const next=cover&&current.image===snapshot.image?{...current,image:cover.image,imageSize:cover.size,thumbnail:cover.thumbnail}:{...current};
+     for(const lang of ['fa','en'] as const)next[lang]={...next[lang],sections:next[lang].sections.map(s=>s.figures?{...s,figures:s.figures.map(f=>{
+      const r=converted.get(f.image);return r?{...f,image:r.image,size:r.size}:f;
+     })}:s)};
+     return next;
+    });
+    setMessage('بهینه‌سازی تصاویر مقاله انجام شد: '+imageReduction(before,after)+(thumb?'؛ نسخه کوچک کاور '+Math.round(thumb/1024).toLocaleString('fa-IR')+' کیلوبایت':'')+'. تصاویر اصلی حذف نشده‌اند؛ پیش‌نویس را ذخیره و بازبینی کنید.');
+   }catch(cause){setError((cause instanceof Error?cause.message:'بهینه‌سازی ناموفق بود.')+'؛ آدرس تصاویر مقاله تغییر نکرده است.');}
+   finally{setUploading(false);}
   })();
  };
  if(access==='checking')return <main className="blog-admin-loading">در حال بررسی دسترسی مدیر…</main>;
@@ -188,9 +219,9 @@ export function AdminBlogPage(){
         <label>آدرس مقاله (Slug)<input dir="ltr" maxLength={100} placeholder="scientific-figure-design" disabled={revision!==null} value={article.slug} onChange={e=>change(a=>({...a,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'')}))}/><small>پس از اولین ذخیره، آدرس ثابت می‌ماند تا لینک‌ها و سئو خراب نشوند.</small></label>
         <label>تاریخ انتشار پیشنهادی<input dir="ltr" type="date" value={article.date} onChange={e=>change(a=>({...a,date:e.target.value}))}/></label>
         <label>خدمت مرتبط<select value={article.service} onChange={e=>change(a=>({...a,service:e.target.value as BlogArticle['service']}))}>{Object.entries(names).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-        <label>تصویر اصلی<input dir="ltr" value={article.image} maxLength={2048} onChange={e=>change(a=>({...a,image:e.target.value}))}/><small>تصاویر کتابخانه یا فایل عمومیِ بارگذاری‌شده در BioPlot</small></label>
+        <label>تصویر اصلی<input dir="ltr" value={article.image} maxLength={2048} onChange={e=>change(a=>({...a,image:e.target.value,imageSize:undefined,thumbnail:undefined}))}/><small>تصاویر کتابخانه یا فایل عمومیِ بارگذاری‌شده در BioPlot</small></label>
        </div>
-       <div className="blog-admin-image"><img src={article.image} alt="پیش‌نمایش تصویر مقاله"/><label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'آپلود تصویر جدید'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>upload(e)}/></label></div>
+       <div className="blog-admin-image"><img src={article.image} alt="پیش‌نمایش تصویر مقاله"/><label className="blog-admin-image-upload">{uploading?'در حال بهینه‌سازی و آپلود…':'آپلود تصویر جدید'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>upload(e)}/></label></div><div><button type="button" className="blog-admin-stage" disabled={busy} onClick={optimizeExisting}>بهینه‌سازی تصاویر موجود مقاله</button><small> کاور و تصاویر داخل متن؛ فایل‌های قبلی حذف نمی‌شوند.</small></div>
        <div className="blog-admin-languages"><button type="button" aria-pressed={language==='fa'} onClick={()=>setLanguage('fa')}>فارسی</button><button type="button" aria-pressed={language==='en'} onClick={()=>setLanguage('en')}>English</button></div>
        <div dir={language==='fa'?'rtl':'ltr'} className="blog-admin-copy">
         <div className="blog-admin-grid">{translationFields.map(field=><label key={field.key}>{field.label}
@@ -202,7 +233,7 @@ export function AdminBlogPage(){
          <label>تیتر بخش<input maxLength={300} value={s.heading} onChange={e=>updateSection(i,{heading:e.target.value})}/></label>
          {s.paragraphs.map((p,j)=><LinkedParagraph key={language+'-'+i+'-'+j} label={'پاراگراف '+(j+1)} value={p} onChange={v=>updateSection(i,{paragraphs:s.paragraphs.map((old,k)=>k===j?v:old)})}/>)}
          {s.figures?.map((f,j)=><div className="blog-admin-image" key={j}><img src={f.image} alt={f.alt}/><div><label>متن جایگزین تصویر<input maxLength={300} value={f.alt} onChange={e=>updateSection(i,{figures:s.figures?.map((old,k)=>k===j?{...old,alt:e.target.value}:old)})}/></label><LinkedParagraph label="توضیح زیر تصویر" max={1000} rows={2} value={f.caption} onChange={v=>updateSection(i,{figures:s.figures?.map((old,k)=>k===j?{...old,caption:v}:old)})}/><button type="button" disabled={busy} onClick={()=>updateSection(i,{figures:s.figures?.filter((_,k)=>k!==j)})}>حذف تصویر از بخش</button></div></div>)}
-         <label className="blog-admin-image-upload">{uploading?'در حال آپلود…':'+ افزودن تصویر به این بخش'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||(s.figures?.length??0)>=5} onChange={e=>upload(e,i)}/></label>
+         <label className="blog-admin-image-upload">{uploading?'در حال بهینه‌سازی و آپلود…':'+ افزودن تصویر به این بخش'}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||(s.figures?.length??0)>=5} onChange={e=>upload(e,i)}/></label>
          {(s.bullets??[]).map((bullet,k)=><label key={'bullet-'+k}>نکته {k+1}<input maxLength={1000} value={bullet} onChange={e=>updateSection(i,{bullets:(s.bullets??[]).map((old,j)=>j===k?e.target.value:old)})}/></label>)}
          <div className="blog-admin-section-actions"><button type="button" onClick={()=>updateSection(i,{paragraphs:[...s.paragraphs,'']})}>+ پاراگراف</button>{s.paragraphs.length>1&&<button type="button" onClick={()=>updateSection(i,{paragraphs:s.paragraphs.slice(0,-1)})}>حذف پاراگراف آخر</button>}<button type="button" onClick={()=>updateSection(i,{bullets:[...(s.bullets??[]),'']})}>+ نکته فهرستی</button>{Boolean(s.bullets?.length)&&<button type="button" onClick={()=>updateSection(i,{bullets:s.bullets?.slice(0,-1)})}>حذف نکته آخر</button>}</div>
         </section>)}
