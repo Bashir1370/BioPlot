@@ -1,4 +1,6 @@
 import {supabase} from './supabaseClient';
+import {optimizePublicImage,PUBLIC_IMAGE_CACHE_SECONDS,type ImageDimensions,type OptimizedImage} from './publicImageOptimizer';
+import {validBlogImage} from './blogArticleModel';
 
 /**
  * Blog images are PUBLIC marketing assets, never customer attachments.
@@ -70,7 +72,7 @@ export function describeBlogCoverUploadError(reason:unknown):string{
 }
 
 /** Return a portable same-origin public image URL for staging and production. */
-export async function uploadBlogCover(file:File):Promise<string>{
+async function uploadDisplayFile(file:File):Promise<string>{
  const check=validateBlogCoverFile(file);
  if(check)throw new Error(check);
  const ext=EXTENSION[file.type];
@@ -86,7 +88,7 @@ export async function uploadBlogCover(file:File):Promise<string>{
  const {error}=await supabase.storage.from(BLOG_COVER_BUCKET).upload(storagePath,bytes,{
   contentType:file.type,
   upsert:false,
-  cacheControl:'3600',
+  cacheControl:PUBLIC_IMAGE_CACHE_SECONDS,
  });
  if(error)throw new Error(describeBlogCoverUploadError(error));
  const publicUrl=supabase.storage.from(BLOG_COVER_BUCKET).getPublicUrl(storagePath).data.publicUrl;
@@ -94,4 +96,30 @@ export async function uploadBlogCover(file:File):Promise<string>{
  const expected='/api/supabase/storage/v1/object/public/'+BLOG_COVER_BUCKET+'/'+storagePath;
  if(path!==expected)throw new Error('آدرس عمومی تصویر با مسیر ذخیره‌سازی سایت سازگار نیست. تنظیمات Supabase را بررسی کنید.');
  return path;
+}
+
+export type BlogDisplayUpload={image:string;size:ImageDimensions;thumbnail?:ImageDimensions & {image:string};originalBytes:number;displayBytes:number;thumbnailBytes:number};
+async function storeOptimized(result:OptimizedImage){
+ const image=await uploadDisplayFile(result.file);
+ return {image,width:result.width,height:result.height};
+}
+export async function uploadBlogDisplayImage(file:File,kind:'cover'|'figure'='cover'):Promise<BlogDisplayUpload>{
+ const issue=validateBlogCoverFile(file);
+ if(issue)throw new Error(issue);
+ const main=await optimizePublicImage(file,kind);
+ const small=kind==='cover'&&Math.max(main.width,main.height)>800?await optimizePublicImage(file,'thumbnail'):undefined;
+ const stored=await storeOptimized(main);
+ const thumbnail=small?await storeOptimized(small):undefined;
+ return {image:stored.image,size:{width:stored.width,height:stored.height},thumbnail,originalBytes:file.size,displayBytes:main.file.size,thumbnailBytes:small?.file.size??0};
+}
+export async function uploadBlogCover(file:File):Promise<string>{
+ return (await uploadBlogDisplayImage(file,'figure')).image;
+}
+export async function optimizeExistingBlogImage(path:string,kind:'cover'|'figure'):Promise<BlogDisplayUpload>{
+ if(!validBlogImage(path)||!path.startsWith('/api/supabase/storage/v1/object/public/'))throw new Error('فقط تصاویر عمومی بارگذاری‌شده قابل بهینه‌سازی هستند.');
+ const response=await fetch(path,{credentials:'same-origin',redirect:'error'});
+ if(!response.ok)throw new Error('دریافت تصویر قبلی انجام نشد.');
+ const blob=await response.blob();
+ const file=new File([blob],path.split('/').pop()||'image',{type:blob.type});
+ return uploadBlogDisplayImage(file,kind);
 }
