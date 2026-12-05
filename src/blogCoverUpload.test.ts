@@ -11,6 +11,7 @@ vi.mock('./supabaseClient',()=>({
  })}}
 }));
 
+vi.mock('./publicImageOptimizer',()=>({PUBLIC_IMAGE_CACHE_SECONDS:'31536000',optimizePublicImage:async(file:File)=>({file,width:800,height:500,originalBytes:file.size})}));
 import {BLOG_COVER_BUCKET,uploadBlogCover,validateBlogCoverFile,describeBlogCoverUploadError} from './blogCoverUpload';
 
 beforeEach(()=>{

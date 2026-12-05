@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import {optimizePublicImage,PUBLIC_IMAGE_CACHE_SECONDS} from './publicImageOptimizer';
 
 export type TemplateHeroImage = {
   slot: 1 | 2 | 3;
@@ -46,10 +47,11 @@ async function uploadTemplateHeroFile(file: File, slot: 1 | 2 | 3) {
 
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('برای ویرایش Hero باید وارد حساب Admin شوی.');
-  const path = `template-hero/${auth.user.id}/slot-${slot}-${crypto.randomUUID()}-${safeName(file.name)}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    cacheControl: '3600',
-    contentType: file.type || undefined,
+  const display = ['image/png','image/jpeg','image/webp'].includes(file.type) ? (await optimizePublicImage(file,'hero')).file : file;
+  const path = `template-hero/${auth.user.id}/slot-${slot}-${crypto.randomUUID()}-${safeName(display.name)}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, await display.arrayBuffer(), {
+    cacheControl: PUBLIC_IMAGE_CACHE_SECONDS,
+    contentType: display.type || 'image/svg+xml',
     upsert: false,
   });
   if (error) throw error;

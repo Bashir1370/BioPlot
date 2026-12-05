@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import {optimizePublicImage,PUBLIC_IMAGE_CACHE_SECONDS} from './publicImageOptimizer';
 
 export const showcaseMetadataLimits = { titleFa: 160, titleEn: 160, descriptionFa: 1200, descriptionEn: 1200, altFa: 300, altEn: 300 } as const;
 export type ShowcaseMetadata = Record<keyof typeof showcaseMetadataLimits, string>;
@@ -70,10 +71,11 @@ async function uploadShowcaseFile(file: File) {
 
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('برای مدیریت نمونه‌کارها باید وارد حساب Admin شوی.');
-  const path = `showcase/${auth.user.id}/${crypto.randomUUID()}-${safeName(file.name)}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    cacheControl: '3600',
-    contentType: file.type || undefined,
+  const display = ['image/png','image/jpeg','image/webp'].includes(file.type) ? (await optimizePublicImage(file,'showcase')).file : file;
+  const path = `showcase/${auth.user.id}/${crypto.randomUUID()}-${safeName(display.name)}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, await display.arrayBuffer(), {
+    cacheControl: PUBLIC_IMAGE_CACHE_SECONDS,
+    contentType: display.type || 'image/svg+xml',
     upsert: false,
   });
   if (error) throw error;
