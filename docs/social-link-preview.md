@@ -1,0 +1,5 @@
+# BioPlot link preview
+
+Homepage Open Graph and Twitter metadata are static in index.html. A 1200x630 JPEG uses existing homepage artwork and a branded panel; generated to dist/images/bioplot-social-v1.jpg by the full build (existing sharp dependency). No new runtime calls or dependencies. The production URL is absolute; staging uses the same canonical production URLs as before.
+
+After CI and staging verification, run the usual full production deployment. Check GET / and GET /images/bioplot-social-v1.jpg return HTTP 200 without authentication or redirects to HTML (including a TelegramBot user agent). In Telegram send https://bioplot.ir/ to @WebpageBot to request a refresh, then paste the link in Saved Messages. Telegram caching and crawler network accessibility are outside the site's control. Do not expect blog-only deployment to update the homepage. Update the versioned image name when artwork changes. Blog and service pages have separate existing Open Graph metadata, unchanged in this PR.
