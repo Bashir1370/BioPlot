@@ -4,11 +4,15 @@ import {readFileSync,existsSync} from 'node:fs';
 const read=(path:string)=>readFileSync(path,'utf8');
 
 describe('BioPlot blog listing visual polish and homepage Persian SEO',()=>{
- it('sets a Persian title and matching metadata without replacing Home artwork or header branding',()=>{
+ it('sets distinct Persian SEO and sharing titles without replacing Home artwork or header branding',()=>{
   const html=read('index.html');
   expect(html).toContain('<html lang="fa" dir="rtl">');
   expect(html).toContain('<title>بیوپلات | طراحی و تصویرسازی علمی برای پژوهشگران</title>');
-  expect(html).toContain('property="og:title" content="بیوپلات | طراحی و تصویرسازی علمی برای پژوهشگران"');
+  expect(html).toContain('property="og:title" content="بیوپلات | از ایده پژوهشی تا تصویر علمی"');
+  expect(html).toContain('name="twitter:title" content="بیوپلات | از ایده پژوهشی تا تصویر علمی"');
+  const socialDescription=html.match(/property="og:description" content="([^"]+)"/)?.[1];
+  expect(socialDescription).toBeTruthy();
+  expect(html).toContain('name="twitter:description" content="'+socialDescription+'"');
   expect(html).toContain('name="description" content="بیوپلات؛ خدمات طراحی شکل علمی مقاله');
   expect(html).toContain('rel="canonical" href="https://bioplot.ir/"');
   const header=read('src/HomeHeader.tsx');
